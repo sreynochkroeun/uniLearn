@@ -1,0 +1,72 @@
+package com.unilearn.service;
+
+import com.unilearn.exception.AppException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.Objects;
+import java.util.UUID;
+
+@Service
+public class FileStorageService {
+
+    private final Path rootLocation;
+
+    public FileStorageService(@Value("${file.upload-dir:./uploads}") String uploadDir) {
+        this.rootLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
+        try {
+            Files.createDirectories(this.rootLocation.resolve("materials"));
+            Files.createDirectories(this.rootLocation.resolve("submissions"));
+        } catch (IOException e) {
+            throw new AppException("Could not initialize upload folders: " + e.getMessage());
+        }
+    }
+
+    public String storeFile(MultipartFile file, String subfolder) {
+        if (file.isEmpty()) {
+            throw new AppException("Failed to store empty file.");
+        }
+
+        String originalFilename = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
+        if (originalFilename.contains("..")) {
+            throw new AppException("Cannot store file with relative path outside current directory: " + originalFilename);
+        }
+
+        // Generate unique filename: uuid-filename
+        String uniqueFilename = UUID.randomUUID() + "-" + originalFilename;
+
+        try {
+            Path targetLocation = this.rootLocation.resolve(subfolder).normalize();
+            if (!Files.exists(targetLocation)) {
+                Files.createDirectories(targetLocation);
+            }
+            Path destinationFile = targetLocation.resolve(uniqueFilename);
+            Files.copy(file.getInputStream(), destinationFile, StandardCopyOption.REPLACE_EXISTING);
+
+            // Return accessible URL relative path
+            return "/uploads/" + subfolder + "/" + uniqueFilename;
+        } catch (IOException e) {
+            throw new AppException("Failed to store file " + uniqueFilename + ": " + e.getMessage());
+        }
+    }
+
+    public void deleteFile(String fileUrl) {
+        if (fileUrl == null || !fileUrl.startsWith("/uploads/")) {
+            return;
+        }
+        try {
+            String relativePath = fileUrl.substring("/uploads/".length());
+            Path filePath = this.rootLocation.resolve(relativePath).normalize();
+            Files.deleteIfExists(filePath);
+        } catch (IOException ignored) {
+            // Log warning or ignore if file already missing
+        }
+    }
+}

@@ -1,0 +1,23 @@
+# Compiled backend output
+backend/target/
+backend/.mvn/
+backend/*.log
+backend/uploads/*
+!backend/uploads/materials/.gitkeep
+!backend/uploads/submissions/.gitkeep
+
+# Frontend dependencies and builds
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment files
+*.env
+*.env.local
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
