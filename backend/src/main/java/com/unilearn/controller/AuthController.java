@@ -70,11 +70,9 @@ public class AuthController {
             throw new AppException("Error: Email is already registered in the system!");
         }
 
-        // Prevent public registration as ADMIN for security
-        Role assignedRole = signUpRequest.getRole();
-        if (assignedRole == Role.ROLE_ADMIN) {
-            assignedRole = Role.ROLE_STUDENT;
-        }
+        // Option 1: Public registration is strictly for Students
+        // Teachers and Admins must be provisioned by an Administrator
+        Role assignedRole = Role.ROLE_STUDENT;
 
         // Create new user account
         User user = User.builder()
