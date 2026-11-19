@@ -32,8 +32,8 @@ export const translations = {
     passwordPlaceholder: "••••••••",
 
     // Buttons & Notices
-    signInButton: (roleName) => `Sign in as ${roleName}`,
-    registerButton: "Create Student Account",
+    signInButton: (roleName) => `Sign in`,
+    registerButton: "Create Account",
     registrationNotice: "* Note: Instructor and Administrator accounts are provisioned by the University Registrar.",
     authFailed: "Authentication failed. Please check your credentials.",
     registerFailed: "Registration failed. Please check your information.",

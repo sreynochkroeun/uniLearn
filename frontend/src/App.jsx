@@ -33,7 +33,7 @@ const RootGateway = () => {
     return <Navigate to="/dashboard" replace />;
   }
 
-  // Not authenticated: Show academic login/registration gateway directly
+  // Not authenticated: Show ONLY the form at the start (no top navbar or footer)
   return <AuthPage initialMode="login" />;
 };
 
@@ -43,12 +43,13 @@ function App() {
       <LanguageProvider>
         <AuthProvider>
           <Routes>
+            {/* Standalone Authentication Gateway (No top header or navbar) */}
+            <Route path="/" element={<RootGateway />} />
+            <Route path="/login" element={<AuthPage initialMode="login" />} />
+            <Route path="/register" element={<AuthPage initialMode="register" />} />
+            
+            {/* Main Application with Navbar, Sidebar, and Footer */}
             <Route element={<MainLayout />}>
-              {/* Root Gateway: Direct portal entrance */}
-              <Route path="/" element={<RootGateway />} />
-              <Route path="/login" element={<AuthPage initialMode="login" />} />
-              <Route path="/register" element={<AuthPage initialMode="register" />} />
-              
               {/* Academic Course Directory */}
               <Route path="/courses" element={<CourseCatalogPage />} />
 
