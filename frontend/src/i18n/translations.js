@@ -26,19 +26,14 @@ export const translations = {
     // Form Fields
     fullNameLabel: "Full Name",
     fullNamePlaceholder: "e.g. John Doe",
-    studentIdLabel: "Student ID (MSSV)",
-    studentIdPlaceholder: "20210001",
-    departmentLabel: "Faculty / Department",
-    departmentPlaceholder: "e.g. School of Information & Comm",
-    academicEmailLabel: "Academic Email",
-    studentEmailLabel: "Student Email",
-    emailPlaceholder: "student@unilearn.edu",
+    emailLabel: "Email Address",
+    emailPlaceholder: "your.email@example.com",
     passwordLabel: "Password",
     passwordPlaceholder: "••••••••",
 
     // Buttons & Notices
     signInButton: (roleName) => `Sign in as ${roleName}`,
-    registerButton: "Complete Student Registration",
+    registerButton: "Create Student Account",
     registrationNotice: "* Note: Instructor and Administrator accounts are provisioned by the University Registrar.",
     authFailed: "Authentication failed. Please check your credentials.",
     registerFailed: "Registration failed. Please check your information.",
@@ -74,21 +69,16 @@ export const translations = {
     currentRoleBadge: "Vai trò: Sinh viên",
 
     // Form Fields
-    fullNameLabel: "Họ và tên sinh viên",
+    fullNameLabel: "Họ và tên",
     fullNamePlaceholder: "Ví dụ: Nguyễn Văn A",
-    studentIdLabel: "Mã số sinh viên (MSSV)",
-    studentIdPlaceholder: "20210001",
-    departmentLabel: "Khoa / Viện đào tạo",
-    departmentPlaceholder: "Ví dụ: Trường CNTT & TT (SoICT)",
-    academicEmailLabel: "Email trường",
-    studentEmailLabel: "Email sinh viên",
-    emailPlaceholder: "student@unilearn.edu",
+    emailLabel: "Địa chỉ Email",
+    emailPlaceholder: "email.cua.ban@example.com",
     passwordLabel: "Mật khẩu",
     passwordPlaceholder: "••••••••",
 
     // Buttons & Notices
     signInButton: (roleName) => `Đăng nhập với vai trò ${roleName}`,
-    registerButton: "Hoàn tất đăng ký sinh viên",
+    registerButton: "Tạo tài khoản sinh viên",
     registrationNotice: "* Lưu ý: Tài khoản Giảng viên và Quản trị viên được cấp bởi Ban Đào tạo / Quản trị viên hệ thống.",
     authFailed: "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.",
     registerFailed: "Đăng ký thất bại. Vui lòng kiểm tra lại thông tin.",

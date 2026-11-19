@@ -12,8 +12,6 @@ export const AuthPage = ({ initialMode = 'login' }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [studentId, setStudentId] = useState('');
-  const [department, setDepartment] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -38,7 +36,7 @@ export const AuthPage = ({ initialMode = 'login' }) => {
         const user = await login(email, password);
         redirectUser(user.role);
       } else {
-        // Option 1: Public registration is strictly for Students
+        // Public registration: strictly Student account
         const user = await register(name, email, password, 'ROLE_STUDENT');
         redirectUser(user.role);
       }
@@ -202,57 +200,27 @@ export const AuthPage = ({ initialMode = 'login' }) => {
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="space-y-4">
           
-          {/* Registration Fields (Student specific) */}
+          {/* Registration: Full Name */}
           {mode === 'register' && (
-            <>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  {t.fullNameLabel} <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder={t.fullNamePlaceholder}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
-                />
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    {t.studentIdLabel} <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={studentId}
-                    onChange={(e) => setStudentId(e.target.value)}
-                    placeholder={t.studentIdPlaceholder}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    {t.departmentLabel}
-                  </label>
-                  <input
-                    type="text"
-                    value={department}
-                    onChange={(e) => setDepartment(e.target.value)}
-                    placeholder={t.departmentPlaceholder}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
-                  />
-                </div>
-              </div>
-            </>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                {t.fullNameLabel} <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={t.fullNamePlaceholder}
+                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
+              />
+            </div>
           )}
 
+          {/* Email Address */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              {mode === 'register' ? t.studentEmailLabel : t.academicEmailLabel} <span className="text-red-500">*</span>
+              {t.emailLabel} <span className="text-red-500">*</span>
             </label>
             <input
               type="email"
@@ -264,6 +232,7 @@ export const AuthPage = ({ initialMode = 'login' }) => {
             />
           </div>
 
+          {/* Password */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               {t.passwordLabel} <span className="text-red-500">*</span>
