@@ -1,13 +1,11 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { MainLayout } from './layouts/MainLayout';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 
-// Pages
-import { HomePage } from './pages/HomePage';
-import { LoginPage } from './pages/auth/LoginPage';
-import { RegisterPage } from './pages/auth/RegisterPage';
+// Authentic University Auth Gateway
+import { AuthPage } from './pages/auth/AuthPage';
 import { CourseCatalogPage } from './pages/common/CourseCatalogPage';
 import { NotFoundPage } from './pages/common/NotFoundPage';
 
@@ -16,19 +14,43 @@ import { StudentDashboardPage } from './pages/student/StudentDashboardPage';
 import { TeacherDashboardPage } from './pages/teacher/TeacherDashboardPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 
+// Root redirect handler based on authentication state
+const RootGateway = () => {
+  const { isAuthenticated, user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-100">
+        <div className="w-8 h-8 border-2 border-blue-800 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (isAuthenticated) {
+    if (user?.role === 'ROLE_ADMIN') return <Navigate to="/admin" replace />;
+    if (user?.role === 'ROLE_TEACHER') return <Navigate to="/teacher" replace />;
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  // Not authenticated: Show academic login/registration gateway directly
+  return <AuthPage initialMode="login" />;
+};
+
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <Routes>
           <Route element={<MainLayout />}>
-            {/* Public routes */}
-            <Route path="/" element={<HomePage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
+            {/* Root Gateway: Direct portal entrance */}
+            <Route path="/" element={<RootGateway />} />
+            <Route path="/login" element={<AuthPage initialMode="login" />} />
+            <Route path="/register" element={<AuthPage initialMode="register" />} />
+            
+            {/* Academic Course Directory */}
             <Route path="/courses" element={<CourseCatalogPage />} />
 
-            {/* Student routes */}
+            {/* Student Portal */}
             <Route
               path="/dashboard"
               element={
@@ -38,7 +60,7 @@ function App() {
               }
             />
 
-            {/* Teacher routes */}
+            {/* Faculty / Teacher Portal */}
             <Route
               path="/teacher"
               element={
@@ -48,7 +70,7 @@ function App() {
               }
             />
 
-            {/* Admin routes */}
+            {/* Admin Portal */}
             <Route
               path="/admin"
               element={
@@ -58,7 +80,7 @@ function App() {
               }
             />
 
-            {/* 404 Not Found */}
+            {/* 404 */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
