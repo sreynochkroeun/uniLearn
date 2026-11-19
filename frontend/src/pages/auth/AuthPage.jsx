@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { UserCheck, BookOpen, ShieldCheck, AlertCircle, KeyRound } from 'lucide-react';
+import { UserCheck, BookOpen, ShieldCheck, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 export const AuthPage = ({ initialMode = 'login' }) => {
@@ -19,23 +19,6 @@ export const AuthPage = ({ initialMode = 'login' }) => {
   const { login, register } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-
-  // Quick helper for evaluation demo
-  const handleQuickDemo = (demoRole) => {
-    setRole(demoRole);
-    setMode('login');
-    setError('');
-    if (demoRole === 'ROLE_STUDENT') {
-      setEmail('student@unilearn.edu');
-      setPassword('password123');
-    } else if (demoRole === 'ROLE_TEACHER') {
-      setEmail('teacher@unilearn.edu');
-      setPassword('password123');
-    } else if (demoRole === 'ROLE_ADMIN') {
-      setEmail('admin@unilearn.edu');
-      setPassword('admin123');
-    }
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -256,37 +239,6 @@ export const AuthPage = ({ initialMode = 'login' }) => {
             )}
           </button>
         </form>
-
-        {/* Subtle Quick Demo Bar for Testing / Evaluation */}
-        <div className="mt-8 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
-          <div className="flex items-center gap-1.5 font-medium text-slate-600">
-            <KeyRound className="w-3.5 h-3.5 text-blue-700" />
-            <span>Evaluation demo accounts:</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleQuickDemo('ROLE_STUDENT')}
-              className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded text-[11px] transition"
-            >
-              Student
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickDemo('ROLE_TEACHER')}
-              className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded text-[11px] transition"
-            >
-              Instructor
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickDemo('ROLE_ADMIN')}
-              className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded text-[11px] transition"
-            >
-              Admin
-            </button>
-          </div>
-        </div>
 
       </div>
     </div>
