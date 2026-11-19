@@ -1,6 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Sparkles, GraduationCap, ShieldCheck, ArrowRight } from 'lucide-react';
+import {
+  BookOpen,
+  Sparkles,
+  GraduationCap,
+  ShieldCheck,
+  ArrowRight,
+  Calendar,
+  FileText,
+  Clock,
+  CheckCircle2,
+  Bell
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export const HomePage = () => {
@@ -13,90 +24,181 @@ export const HomePage = () => {
   };
 
   return (
-    <div className="space-y-16 py-6">
-      {/* Hero Section */}
-      <section className="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-950 text-white rounded-3xl p-8 sm:p-12 lg:p-16 relative overflow-hidden shadow-xl">
-        <div className="relative z-10 max-w-2xl space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold uppercase tracking-wider backdrop-blur-sm">
-            <Sparkles className="w-3.5 h-3.5 text-blue-300" />
-            AI-Powered Academic LMS
+    <div className="space-y-10 py-4">
+      {/* University Institutional Hero Banner */}
+      <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 shadow-xs relative overflow-hidden">
+        <div className="max-w-3xl space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold">
+            <GraduationCap className="w-4 h-4 text-blue-700" />
+            Official University Academic System • Term 2025-2026
           </div>
 
-          <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-tight">
-            Learn Without Limits, <br />
-            Guided by <span className="text-blue-400">Smart AI</span>.
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            Welcome to <span className="text-blue-700">uniLearn</span> Academic Portal
           </h1>
 
-          <p className="text-blue-100/90 text-base sm:text-lg leading-relaxed">
-            Manage your courses, download learning materials, submit assignments, and get 24/7 AI-guided answers straight from your course content.
+          <p className="text-slate-600 text-base leading-relaxed">
+            The central learning management platform for students, faculty instructors, and academic administrators. 
+            Access course syllabi, download lecture notes, submit assignments, track grading feedback, and consult the AI coursework assistant.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             {isAuthenticated ? (
               <Link
                 to={getDashboardPath()}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-blue-950 bg-white hover:bg-blue-50 shadow-md transition"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-bold text-white bg-blue-700 hover:bg-blue-800 shadow-xs transition text-sm"
               >
-                Go to Dashboard
+                Enter My Academic Portal
                 <ArrowRight className="w-4 h-4" />
               </Link>
             ) : (
               <>
                 <Link
-                  to="/register"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-blue-950 bg-white hover:bg-blue-50 shadow-md transition"
+                  to="/login"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-bold text-white bg-blue-700 hover:bg-blue-800 shadow-xs transition text-sm"
                 >
-                  Join as Student or Teacher
+                  Student & Faculty Login
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   to="/courses"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-white bg-blue-700/50 hover:bg-blue-700 border border-blue-400/30 backdrop-blur-sm transition"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition text-sm"
                 >
-                  <BookOpen className="w-4 h-4" />
-                  Browse Catalog
+                  <BookOpen className="w-4 h-4 text-slate-600" />
+                  View Course Directory
                 </Link>
               </>
             )}
           </div>
         </div>
-
-        {/* Decorative background circle */}
-        <div className="absolute -right-20 -bottom-20 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
       </section>
 
-      {/* Feature Highlights */}
-      <section className="grid sm:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:border-blue-300 transition">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
-            <GraduationCap className="w-6 h-6" />
+      {/* Academic Term Notice Board & Role Access Grid */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        
+        {/* Left: Role Access Portals */}
+        <div className="lg:col-span-2 space-y-4">
+          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-blue-700" />
+            Academic Portals & Workflows
+          </h2>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            {/* Student Card */}
+            <div className="bg-white p-5 rounded-xl border border-slate-200 hover:border-blue-400 transition shadow-2xs space-y-3">
+              <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center font-bold">
+                <GraduationCap className="w-5 h-5" />
+              </div>
+              <h3 className="font-bold text-slate-900 text-base">Student Portal</h3>
+              <ul className="text-xs text-slate-600 space-y-1.5">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  Enroll in curriculum courses
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  Download weekly slides & reading materials
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  Submit assignments & check grades
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  Ask questions to AI Course Assistant
+                </li>
+              </ul>
+            </div>
+
+            {/* Teacher Card */}
+            <div className="bg-white p-5 rounded-xl border border-slate-200 hover:border-blue-400 transition shadow-2xs space-y-3">
+              <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                <FileText className="w-5 h-5" />
+              </div>
+              <h3 className="font-bold text-slate-900 text-base">Faculty & Instructor Portal</h3>
+              <ul className="text-xs text-slate-600 space-y-1.5">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  Create courses & structure weekly modules
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  Upload lecture documents & resources
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  Publish assignment deadlines & criteria
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  Grade submissions & give feedback
+                </li>
+              </ul>
+            </div>
           </div>
-          <h3 className="text-lg font-bold text-slate-800 mb-2">Structured Learning</h3>
-          <p className="text-slate-600 text-sm leading-relaxed">
-            Organized weekly modules, downloadable lecture notes, assignment deadlines, and real-time progress tracking.
-          </p>
+
+          {/* AI Feature in Academic Context */}
+          <div className="bg-blue-50/70 border border-blue-200 rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="p-2.5 bg-blue-600 text-white rounded-lg shrink-0">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="font-bold text-slate-900 text-sm">AI-Powered Course Assistant</h4>
+                <p className="text-xs text-slate-600 mt-0.5 max-w-lg">
+                  Integrated with Google Gemini to answer students' technical questions, explain difficult concepts from course materials, and assist with coding assignments.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/courses"
+              className="px-4 py-2 bg-white hover:bg-slate-100 text-blue-700 border border-blue-300 font-semibold text-xs rounded-lg shadow-2xs shrink-0 transition"
+            >
+              Explore Courses
+            </Link>
+          </div>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:border-purple-300 transition">
-          <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4">
-            <Sparkles className="w-6 h-6" />
+        {/* Right: Academic Notice Board & Timeline */}
+        <div className="space-y-4">
+          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <Bell className="w-5 h-5 text-amber-600" />
+            Academic Notices
+          </h2>
+
+          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4 shadow-2xs">
+            <div className="pb-3 border-b border-slate-100">
+              <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                <span className="font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">Registrar</span>
+                <span>Term Week 1</span>
+              </div>
+              <h4 className="font-semibold text-sm text-slate-900">Course Enrollment Open</h4>
+              <p className="text-xs text-slate-600 mt-1">
+                Students can enroll in available courses and access preliminary lecture slides.
+              </p>
+            </div>
+
+            <div className="pb-3 border-b border-slate-100">
+              <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                <span className="font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded">Academic Affairs</span>
+                <span>Policy</span>
+              </div>
+              <h4 className="font-semibold text-sm text-slate-900">Assignment Submission Policy</h4>
+              <p className="text-xs text-slate-600 mt-1">
+                Submissions must adhere to deadline schedules. Supported file types include PDF, ZIP, and DOCX.
+              </p>
+            </div>
+
+            <div className="pt-1">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <Clock className="w-3.5 h-3.5 text-slate-400" />
+                <span>Semester Schedule: 15 Teaching Weeks</span>
+              </div>
+            </div>
           </div>
-          <h3 className="text-lg font-bold text-slate-800 mb-2">AI Course Tutor</h3>
-          <p className="text-slate-600 text-sm leading-relaxed">
-            Instant help when you are stuck. Ask questions directly about course topics and assignments at any time.
-          </p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:border-green-300 transition">
-          <div className="w-12 h-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center mb-4">
-            <ShieldCheck className="w-6 h-6" />
-          </div>
-          <h3 className="text-lg font-bold text-slate-800 mb-2">Role-Based Access</h3>
-          <p className="text-slate-600 text-sm leading-relaxed">
-            Strict security boundaries ensuring separate workflows for Students, Instructors, and System Administrators.
-          </p>
-        </div>
-      </section>
+      </div>
     </div>
   );
 };
