@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { UserCheck, BookOpen, ShieldCheck, AlertCircle } from 'lucide-react';
+import { UserCheck, BookOpen, ShieldCheck, AlertCircle, Globe } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const AuthPage = ({ initialMode = 'login' }) => {
   const [mode, setMode] = useState(initialMode); // 'login' | 'register'
@@ -17,8 +18,15 @@ export const AuthPage = ({ initialMode = 'login' }) => {
   const [loading, setLoading] = useState(false);
 
   const { login, register } = useAuth();
+  const { t, language, setLanguage } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const getRoleDisplayName = (r) => {
+    if (r === 'ROLE_ADMIN') return t.roleAdmin;
+    if (r === 'ROLE_TEACHER') return t.roleInstructor;
+    return t.roleStudent;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,9 +45,7 @@ export const AuthPage = ({ initialMode = 'login' }) => {
     } catch (err) {
       setError(
         err?.message ||
-          (mode === 'login'
-            ? 'Authentication failed. Please check your credentials.'
-            : 'Registration failed.')
+          (mode === 'login' ? t.authFailed : t.registerFailed)
       );
     } finally {
       setLoading(false);
@@ -61,9 +67,42 @@ export const AuthPage = ({ initialMode = 'login' }) => {
 
   return (
     <div className="min-h-[calc(100vh-10rem)] flex items-center justify-center py-10 px-4">
-      <div className="max-w-xl w-full bg-white border border-slate-200 rounded-2xl shadow-sm p-8 sm:p-10">
+      <div className="max-w-xl w-full bg-white border border-slate-200 rounded-2xl shadow-sm p-8 sm:p-10 relative">
         
-        {/* Top Tabs: Portal Sign In / Account Registration */}
+        {/* Language Switcher Bar at the top of the card */}
+        <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <Globe className="w-3.5 h-3.5 text-blue-700" />
+            <span>Language / Ngôn ngữ:</span>
+          </div>
+
+          <div className="inline-flex rounded-lg p-0.5 bg-slate-100 border border-slate-200 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setLanguage('vi')}
+              className={`px-2.5 py-1 rounded-md transition ${
+                language === 'vi'
+                  ? 'bg-white text-blue-800 shadow-2xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Tiếng Việt
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage('en')}
+              className={`px-2.5 py-1 rounded-md transition ${
+                language === 'en'
+                  ? 'bg-white text-blue-800 shadow-2xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              English
+            </button>
+          </div>
+        </div>
+
+        {/* Mode Tabs: Portal Sign In / Account Registration */}
         <div className="flex border-b border-slate-200 mb-7">
           <button
             type="button"
@@ -77,7 +116,7 @@ export const AuthPage = ({ initialMode = 'login' }) => {
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            Portal Sign In
+            {t.portalSignIn}
           </button>
           <button
             type="button"
@@ -91,15 +130,15 @@ export const AuthPage = ({ initialMode = 'login' }) => {
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            Account Registration
+            {t.accountRegistration}
           </button>
         </div>
 
-        {/* In Sign In Mode: Show Role Selector */}
+        {/* In Sign In Mode: Role Selector */}
         {mode === 'login' ? (
           <div className="mb-6">
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-2.5">
-              Select Your Role / Đối tượng đăng nhập:
+              {t.selectRole}
             </label>
             <div className="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
               <button
@@ -112,7 +151,7 @@ export const AuthPage = ({ initialMode = 'login' }) => {
                 }`}
               >
                 <UserCheck className="w-3.5 h-3.5" />
-                Student
+                {t.roleStudent}
               </button>
               <button
                 type="button"
@@ -124,7 +163,7 @@ export const AuthPage = ({ initialMode = 'login' }) => {
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                Instructor
+                {t.roleInstructor}
               </button>
               <button
                 type="button"
@@ -136,19 +175,19 @@ export const AuthPage = ({ initialMode = 'login' }) => {
                 }`}
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Admin
+                {t.roleAdmin}
               </button>
             </div>
           </div>
         ) : (
-          /* In Register Mode: Explicit Student Registration Banner (Option 1) */
+          /* In Register Mode: Student Registration Banner */
           <div className="mb-6 p-3 bg-blue-50/70 border border-blue-200 rounded-xl flex items-center justify-between text-xs text-blue-900">
             <div className="flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-blue-700" />
-              <span className="font-semibold">Student Account Registration (Tài khoản Sinh viên)</span>
+              <span className="font-semibold">{t.studentRegistrationBadge}</span>
             </div>
             <span className="text-[10px] font-bold px-2 py-0.5 bg-blue-100 text-blue-800 rounded">
-              Role: Student
+              {t.currentRoleBadge}
             </span>
           </div>
         )}
@@ -168,14 +207,14 @@ export const AuthPage = ({ initialMode = 'login' }) => {
             <>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Full Name / Họ và tên sinh viên <span className="text-red-500">*</span>
+                  {t.fullNameLabel} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Nguyen Van A"
+                  placeholder={t.fullNamePlaceholder}
                   className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
                 />
               </div>
@@ -183,27 +222,27 @@ export const AuthPage = ({ initialMode = 'login' }) => {
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Student ID / Mã số sinh viên (MSSV) <span className="text-red-500">*</span>
+                    {t.studentIdLabel} <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={studentId}
                     onChange={(e) => setStudentId(e.target.value)}
-                    placeholder="20210001"
+                    placeholder={t.studentIdPlaceholder}
                     className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Faculty / Khoa - Viện
+                    {t.departmentLabel}
                   </label>
                   <input
                     type="text"
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
-                    placeholder="Trường CNTT & TT (SoICT)"
+                    placeholder={t.departmentPlaceholder}
                     className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
                   />
                 </div>
@@ -213,21 +252,21 @@ export const AuthPage = ({ initialMode = 'login' }) => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              {mode === 'register' ? 'Student Email / Email sinh viên' : 'Academic Email / Email trường'} <span className="text-red-500">*</span>
+              {mode === 'register' ? t.studentEmailLabel : t.academicEmailLabel} <span className="text-red-500">*</span>
             </label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={role === 'ROLE_STUDENT' || mode === 'register' ? 'student@unilearn.edu' : role === 'ROLE_TEACHER' ? 'lecturer@unilearn.edu' : 'admin@unilearn.edu'}
+              placeholder={t.emailPlaceholder}
               className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Password / Mật khẩu <span className="text-red-500">*</span>
+              {t.passwordLabel} <span className="text-red-500">*</span>
             </label>
             <input
               type="password"
@@ -235,7 +274,7 @@ export const AuthPage = ({ initialMode = 'login' }) => {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder={t.passwordPlaceholder}
               className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700 focus:ring-1 focus:ring-blue-700"
             />
           </div>
@@ -248,16 +287,16 @@ export const AuthPage = ({ initialMode = 'login' }) => {
             {loading ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : mode === 'login' ? (
-              `Sign in as ${role === 'ROLE_ADMIN' ? 'Administrator' : role === 'ROLE_TEACHER' ? 'Instructor' : 'Student'}`
+              t.signInButton(getRoleDisplayName(role))
             ) : (
-              'Complete Student Registration'
+              t.registerButton
             )}
           </button>
 
-          {/* Institutional note in Register mode */}
+          {/* Institutional Note in Register mode */}
           {mode === 'register' && (
             <p className="text-[11px] text-slate-500 text-center mt-3 pt-3 border-t border-slate-100 leading-relaxed">
-              * Lưu ý: Tài khoản Giảng viên và Quản trị viên được cấp bởi Ban Đào tạo / Quản trị viên hệ thống.
+              {t.registrationNotice}
             </p>
           )}
         </form>

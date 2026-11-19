@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { MainLayout } from './layouts/MainLayout';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 
@@ -39,52 +40,54 @@ const RootGateway = () => {
 function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          <Route element={<MainLayout />}>
-            {/* Root Gateway: Direct portal entrance */}
-            <Route path="/" element={<RootGateway />} />
-            <Route path="/login" element={<AuthPage initialMode="login" />} />
-            <Route path="/register" element={<AuthPage initialMode="register" />} />
-            
-            {/* Academic Course Directory */}
-            <Route path="/courses" element={<CourseCatalogPage />} />
+      <LanguageProvider>
+        <AuthProvider>
+          <Routes>
+            <Route element={<MainLayout />}>
+              {/* Root Gateway: Direct portal entrance */}
+              <Route path="/" element={<RootGateway />} />
+              <Route path="/login" element={<AuthPage initialMode="login" />} />
+              <Route path="/register" element={<AuthPage initialMode="register" />} />
+              
+              {/* Academic Course Directory */}
+              <Route path="/courses" element={<CourseCatalogPage />} />
 
-            {/* Student Portal */}
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute allowedRoles={['ROLE_STUDENT']}>
-                  <StudentDashboardPage />
-                </ProtectedRoute>
-              }
-            />
+              {/* Student Portal */}
+              <Route
+                path="/dashboard"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_STUDENT']}>
+                    <StudentDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Faculty / Teacher Portal */}
-            <Route
-              path="/teacher"
-              element={
-                <ProtectedRoute allowedRoles={['ROLE_TEACHER', 'ROLE_ADMIN']}>
-                  <TeacherDashboardPage />
-                </ProtectedRoute>
-              }
-            />
+              {/* Faculty / Teacher Portal */}
+              <Route
+                path="/teacher"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_TEACHER', 'ROLE_ADMIN']}>
+                    <TeacherDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Admin Portal */}
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
-                  <AdminDashboardPage />
-                </ProtectedRoute>
-              }
-            />
+              {/* Admin Portal */}
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
+                    <AdminDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* 404 */}
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </AuthProvider>
+              {/* 404 */}
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </AuthProvider>
+      </LanguageProvider>
     </BrowserRouter>
   );
 }

@@ -102,22 +102,20 @@ export const RegisterPage = () => {
             <button
               type="button"
               onClick={() => setRole('ROLE_STUDENT')}
-              className={`py-2 px-3 text-xs font-medium rounded-lg border text-center transition ${
-                role === 'ROLE_STUDENT'
+              className={`py-2 px-3 text-xs font-medium rounded-lg border text-center transition ${role === 'ROLE_STUDENT'
                   ? 'border-blue-700 bg-blue-50 text-blue-800 font-bold shadow-xs'
                   : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-              }`}
+                }`}
             >
               🎓 Student
             </button>
             <button
               type="button"
               onClick={() => setRole('ROLE_TEACHER')}
-              className={`py-2 px-3 text-xs font-medium rounded-lg border text-center transition ${
-                role === 'ROLE_TEACHER'
+              className={`py-2 px-3 text-xs font-medium rounded-lg border text-center transition ${role === 'ROLE_TEACHER'
                   ? 'border-blue-700 bg-blue-50 text-blue-800 font-bold shadow-xs'
                   : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-              }`}
+                }`}
             >
               🧑‍🏫 Faculty / Lecturer
             </button>

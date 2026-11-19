@@ -1,10 +1,12 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { GraduationCap, LogOut, BookOpen, LayoutDashboard, Calendar, User } from 'lucide-react';
+import { GraduationCap, LogOut, BookOpen, LayoutDashboard, Calendar, Globe } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
+  const { t, language, setLanguage } = useLanguage();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -18,6 +20,12 @@ export const Navbar = () => {
     return '/dashboard';
   };
 
+  const getUserRoleLabel = () => {
+    if (user?.role === 'ROLE_ADMIN') return t.roleAdmin;
+    if (user?.role === 'ROLE_TEACHER') return t.roleInstructor;
+    return t.roleStudent;
+  };
+
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-slate-200">
       {/* Top Institutional Header Bar */}
@@ -25,18 +33,39 @@ export const Navbar = () => {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="font-semibold text-white tracking-wide">
-              HỆ THỐNG QUẢN LÝ ĐÀO TẠO TRỰC TUYẾN (LMS)
+              {t.systemName}
             </span>
             <span className="hidden sm:inline text-slate-600">|</span>
             <span className="hidden sm:flex items-center gap-1.5 text-slate-400">
               <Calendar className="w-3.5 h-3.5 text-blue-400" />
-              Học kỳ: 2025 - 2026
+              {t.academicTerm}
             </span>
           </div>
-          <div className="text-[11px] text-slate-400">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 font-medium">
+
+          <div className="flex items-center gap-4 text-[11px]">
+            {/* Language Switcher in Header */}
+            <div className="flex items-center gap-1 bg-slate-800 rounded px-2 py-0.5 border border-slate-700">
+              <Globe className="w-3 h-3 text-slate-400" />
+              <button
+                type="button"
+                onClick={() => setLanguage('vi')}
+                className={`px-1 rounded transition ${language === 'vi' ? 'text-white font-bold' : 'text-slate-400 hover:text-white'}`}
+              >
+                VI
+              </button>
+              <span className="text-slate-600">|</span>
+              <button
+                type="button"
+                onClick={() => setLanguage('en')}
+                className={`px-1 rounded transition ${language === 'en' ? 'text-white font-bold' : 'text-slate-400 hover:text-white'}`}
+              >
+                EN
+              </button>
+            </div>
+
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Portal Active
+              {t.portalActive}
             </span>
           </div>
         </div>
@@ -56,7 +85,7 @@ export const Navbar = () => {
                 uni<span className="text-blue-800">Learn</span>
               </span>
               <span className="text-[10px] text-slate-500 font-medium">
-                Academic Portal
+                {t.academicPortal}
               </span>
             </div>
           </Link>
@@ -68,7 +97,7 @@ export const Navbar = () => {
               className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-blue-800 transition px-2.5 py-1.5 rounded hover:bg-slate-100"
             >
               <BookOpen className="w-3.5 h-3.5 text-blue-800" />
-              Danh mục học phần
+              {t.courseDirectory}
             </Link>
 
             {isAuthenticated ? (
@@ -78,7 +107,7 @@ export const Navbar = () => {
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:text-blue-800 bg-slate-100 hover:bg-slate-200 rounded transition"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5 text-blue-800" />
-                  Khu vực làm việc
+                  {t.workspace}
                 </Link>
 
                 <div className="flex items-center gap-2">
@@ -88,13 +117,13 @@ export const Navbar = () => {
                   <div className="hidden md:block text-left text-xs">
                     <div className="font-semibold text-slate-800 leading-tight">{user?.name}</div>
                     <span className="text-[10px] text-slate-500">
-                      {user?.role === 'ROLE_ADMIN' ? 'Quản trị viên' : user?.role === 'ROLE_TEACHER' ? 'Giảng viên' : 'Sinh viên'}
+                      {getUserRoleLabel()}
                     </span>
                   </div>
 
                   <button
                     onClick={handleLogout}
-                    title="Đăng xuất"
+                    title={t.signOut}
                     className="p-1.5 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded transition ml-1"
                   >
                     <LogOut className="w-3.5 h-3.5" />
@@ -107,13 +136,13 @@ export const Navbar = () => {
                   to="/login"
                   className="px-3 py-1.5 font-semibold text-blue-800 hover:bg-blue-50 rounded transition"
                 >
-                  Đăng nhập
+                  {t.signIn}
                 </Link>
                 <Link
                   to="/register"
                   className="px-3 py-1.5 font-semibold text-white bg-blue-800 hover:bg-blue-900 rounded transition"
                 >
-                  Đăng ký
+                  {t.register}
                 </Link>
               </div>
             )}
