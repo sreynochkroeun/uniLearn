@@ -93,7 +93,7 @@ export const AuthPage = ({ initialMode = 'login' }) => {
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            Portal Sign In
+            Sign In
           </button>
           <button
             type="button"
@@ -107,7 +107,7 @@ export const AuthPage = ({ initialMode = 'login' }) => {
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            Account Registration
+            Register
           </button>
         </div>
 
