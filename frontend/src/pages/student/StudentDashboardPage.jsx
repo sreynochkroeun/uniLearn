@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BookOpen,
-  Sparkles,
   Award,
   ArrowRight,
   GraduationCap,
@@ -134,43 +133,26 @@ export const StudentDashboardPage = () => {
           )}
         </div>
 
-        {/* Right Column: AI Tutor & Academic Stats */}
+        {/* Right Column: Academic Summary & Checkpoints */}
         <div className="space-y-6">
-          <div className="bg-gradient-to-br from-blue-900 to-indigo-900 text-white p-6 rounded-2xl shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 rounded-full bg-blue-600/30 blur-xl" />
-            <div className="flex items-center gap-2 mb-3">
-              <Sparkles className="w-5 h-5 text-amber-300" />
-              <span className="font-bold text-xs uppercase tracking-wider text-blue-200">
-                AI Academic Tutor
-              </span>
-            </div>
-            <h3 className="text-lg font-bold leading-tight mb-2">Have questions on your syllabus?</h3>
-            <p className="text-blue-100/80 text-xs leading-relaxed mb-4">
-              Your AI course assistant will help explain complex slides, summarize weekly modules, and practice quizzes.
-            </p>
-            <div className="text-[11px] font-semibold text-blue-200 bg-white/10 px-3 py-1.5 rounded-lg inline-block">
-              Stage 5: RAG Gemini Assistant Coming Next
-            </div>
-          </div>
-
           {/* Quick Academic Summary */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
             <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-2">
               <Award className="w-4 h-4 text-blue-700" />
-              Academic Checkpoints
+              {t.studentCheckpoints}
             </h3>
             <div className="space-y-2 text-xs">
               <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Enrolled Courses:</span>
+                <span className="text-slate-500">{t.studentMyCourses}:</span>
                 <span className="font-bold text-slate-800">{enrollments.length}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Total Credits:</span>
+                <span className="text-slate-500">{t.catalogCredits}:</span>
                 <span className="font-bold text-slate-800">{enrollments.length * 3}</span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-slate-500">Academic Status:</span>
-                <span className="font-bold text-emerald-700">Good Standing</span>
+                <span className="text-slate-500">{t.adminColStatus}:</span>
+                <span className="font-bold text-emerald-700">{t.studentGoodStanding}</span>
               </div>
             </div>
           </div>
