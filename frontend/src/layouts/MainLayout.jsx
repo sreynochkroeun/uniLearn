@@ -10,9 +10,8 @@ export const MainLayout = () => {
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  // Landing page and catalog can be full-width
-  const isLandingOrPublic = location.pathname === '/' || location.pathname === '/courses';
-  const showSidebar = isAuthenticated && !isLandingOrPublic;
+  // Once authenticated, sidebar and hamburger toggle are always available across all pages
+  const showSidebar = isAuthenticated;
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
