@@ -34,7 +34,6 @@ export const translations = {
     // Buttons & Notices
     signInButton: (roleName) => `Sign in`,
     registerButton: "Create Account",
-    registrationNotice: "* Note: Instructor and Administrator accounts are provisioned by the University Registrar.",
     authFailed: "Authentication failed. Please check your credentials.",
     registerFailed: "Registration failed. Please check your information.",
 
@@ -77,9 +76,8 @@ export const translations = {
     passwordPlaceholder: "••••••••",
 
     // Buttons & Notices
-    signInButton: (roleName) => `Đăng nhập với vai trò ${roleName}`,
-    registerButton: "Tạo tài khoản sinh viên",
-    registrationNotice: "* Lưu ý: Tài khoản Giảng viên và Quản trị viên được cấp bởi Ban Đào tạo / Quản trị viên hệ thống.",
+    signInButton: (roleName) => `Đăng nhập`,
+    registerButton: "Tạo tài khoản",
     authFailed: "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.",
     registerFailed: "Đăng ký thất bại. Vui lòng kiểm tra lại thông tin.",
 
