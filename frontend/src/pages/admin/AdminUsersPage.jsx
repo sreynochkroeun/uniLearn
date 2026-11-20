@@ -12,7 +12,8 @@ import {
   Lock,
   Unlock,
   AlertCircle,
-  X
+  X,
+  UserCog
 } from 'lucide-react';
 import { adminService } from '../../api/adminService';
 import { useAuth } from '../../context/AuthContext';
@@ -34,6 +35,12 @@ export const AdminUsersPage = () => {
   const [newRole, setNewRole] = useState('ROLE_TEACHER');
   const [createLoading, setCreateLoading] = useState(false);
   const [createError, setCreateError] = useState('');
+
+  // Promote / Role Change Modal
+  const [roleModalUser, setRoleModalUser] = useState(null);
+  const [targetRole, setTargetRole] = useState('');
+  const [roleUpdateLoading, setRoleUpdateLoading] = useState(false);
+  const [roleUpdateError, setRoleUpdateError] = useState('');
 
   useEffect(() => {
     fetchData();
@@ -78,6 +85,29 @@ export const AdminUsersPage = () => {
       setCreateError(err?.message || 'Failed to create user account.');
     } finally {
       setCreateLoading(false);
+    }
+  };
+
+  const handleOpenRoleModal = (u) => {
+    setRoleModalUser(u);
+    setTargetRole(u.role);
+    setRoleUpdateError('');
+  };
+
+  const handleUpdateRole = async (e) => {
+    e.preventDefault();
+    if (!roleModalUser || !targetRole) return;
+    setRoleUpdateError('');
+    setRoleUpdateLoading(true);
+
+    try {
+      await adminService.updateUserRole(roleModalUser.id, targetRole);
+      setRoleModalUser(null);
+      fetchData();
+    } catch (err) {
+      setRoleUpdateError(err?.message || 'Failed to update user role.');
+    } finally {
+      setRoleUpdateLoading(false);
     }
   };
 
@@ -301,7 +331,18 @@ export const AdminUsersPage = () => {
                       </td>
 
                       <td className="px-4 py-3.5 text-right">
-                        <div className="inline-flex items-center gap-1">
+                        <div className="inline-flex items-center gap-1.5">
+                          {/* Promote / Change Role Button */}
+                          <button
+                            onClick={() => handleOpenRoleModal(u)}
+                            disabled={isCurrentAdmin}
+                            title={isCurrentAdmin ? 'Cannot modify own role' : 'Promote or Change Role'}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 rounded-lg transition disabled:opacity-30"
+                          >
+                            <UserCog className="w-3.5 h-3.5" />
+                            <span>Role</span>
+                          </button>
+
                           {/* Toggle Active / Inactive */}
                           <button
                             onClick={() => handleToggleStatus(u.id)}
@@ -354,7 +395,7 @@ export const AdminUsersPage = () => {
         )}
       </div>
 
-      {/* Modal: Create Faculty or Admin Account */}
+      {/* Modal: Provision Faculty or Admin Account */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5">
@@ -479,6 +520,136 @@ export const AdminUsersPage = () => {
                   className="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition disabled:opacity-50"
                 >
                   {createLoading ? 'Provisioning...' : 'Provision Account'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Promote or Change Role */}
+      {roleModalUser && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Change Role & Authority</h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Promote or adjust access for <span className="font-bold text-slate-800">{roleModalUser.name}</span>
+                </p>
+              </div>
+              <button
+                onClick={() => setRoleModalUser(null)}
+                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {roleUpdateError && (
+              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                {roleUpdateError}
+              </div>
+            )}
+
+            <form onSubmit={handleUpdateRole} className="space-y-4">
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+                <div className="text-slate-500">
+                  Email: <span className="font-semibold text-slate-800">{roleModalUser.email}</span>
+                </div>
+                <div className="text-slate-500 flex items-center gap-2">
+                  <span>Current Role:</span> {getRoleBadge(roleModalUser.role)}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                  Select Target Authority Role <span className="text-red-500">*</span>
+                </label>
+                <div className="space-y-2">
+                  <label
+                    onClick={() => setTargetRole('ROLE_STUDENT')}
+                    className={`flex items-center gap-3 p-3 rounded-xl border text-xs font-semibold cursor-pointer transition ${
+                      targetRole === 'ROLE_STUDENT'
+                        ? 'border-blue-700 bg-blue-50 text-blue-900 shadow-2xs'
+                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="target-role"
+                      checked={targetRole === 'ROLE_STUDENT'}
+                      onChange={() => setTargetRole('ROLE_STUDENT')}
+                    />
+                    <div>
+                      <div className="font-bold text-slate-900">Student (ROLE_STUDENT)</div>
+                      <div className="text-[11px] text-slate-500 font-normal">
+                        Learner access only: browse courses, enroll, access materials, take quizzes.
+                      </div>
+                    </div>
+                  </label>
+
+                  <label
+                    onClick={() => setTargetRole('ROLE_TEACHER')}
+                    className={`flex items-center gap-3 p-3 rounded-xl border text-xs font-semibold cursor-pointer transition ${
+                      targetRole === 'ROLE_TEACHER'
+                        ? 'border-indigo-700 bg-indigo-50 text-indigo-900 shadow-2xs'
+                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="target-role"
+                      checked={targetRole === 'ROLE_TEACHER'}
+                      onChange={() => setTargetRole('ROLE_TEACHER')}
+                    />
+                    <div>
+                      <div className="font-bold text-slate-900">Faculty Instructor (ROLE_TEACHER)</div>
+                      <div className="text-[11px] text-slate-500 font-normal">
+                        Create and manage courses, design syllabus weeks, upload slide PDFs, create quizzes.
+                      </div>
+                    </div>
+                  </label>
+
+                  <label
+                    onClick={() => setTargetRole('ROLE_ADMIN')}
+                    className={`flex items-center gap-3 p-3 rounded-xl border text-xs font-semibold cursor-pointer transition ${
+                      targetRole === 'ROLE_ADMIN'
+                        ? 'border-purple-700 bg-purple-50 text-purple-900 shadow-2xs'
+                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="target-role"
+                      checked={targetRole === 'ROLE_ADMIN'}
+                      onChange={() => setTargetRole('ROLE_ADMIN')}
+                    />
+                    <div>
+                      <div className="font-bold text-slate-900">Administrator (ROLE_ADMIN)</div>
+                      <div className="text-[11px] text-slate-500 font-normal">
+                        Full institutional system clearance: provision users, promote roles, oversee all courses.
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRoleModalUser(null)}
+                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={roleUpdateLoading || targetRole === roleModalUser.role}
+                  className="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition disabled:opacity-50"
+                >
+                  {roleUpdateLoading ? 'Saving Role...' : 'Save Role Assignment'}
                 </button>
               </div>
             </form>

@@ -1,6 +1,7 @@
 package com.unilearn.controller;
 
 import com.unilearn.dto.request.AdminCreateUserRequest;
+import com.unilearn.dto.request.UpdateRoleRequest;
 import com.unilearn.dto.response.AdminStatsResponse;
 import com.unilearn.dto.response.ApiResponse;
 import com.unilearn.dto.response.UserResponse;
@@ -57,7 +58,17 @@ public class AdminController {
         return ResponseEntity.ok(ApiResponse.success("User account status updated", updated));
     }
 
-    // 5. Delete an account
+    // 5. Promote or change user role
+    @PutMapping("/users/{id}/role")
+    public ResponseEntity<ApiResponse<UserResponse>> updateUserRole(
+            @PathVariable String id,
+            @Valid @RequestBody UpdateRoleRequest request,
+            @AuthenticationPrincipal UserDetailsImpl currentAdmin) {
+        UserResponse updated = adminUserService.updateUserRole(id, request.getRole(), currentAdmin);
+        return ResponseEntity.ok(ApiResponse.success("User authority role updated successfully", updated));
+    }
+
+    // 6. Delete an account
     @DeleteMapping("/users/{id}")
     public ResponseEntity<ApiResponse<String>> deleteUser(
             @PathVariable String id,

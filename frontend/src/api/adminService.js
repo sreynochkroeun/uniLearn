@@ -20,6 +20,10 @@ export const adminService = {
     return axiosClient.put(`/api/admin/users/${userId}/status`);
   },
 
+  updateUserRole: (userId, role) => {
+    return axiosClient.put(`/api/admin/users/${userId}/role`, { role });
+  },
+
   deleteUser: (userId) => {
     return axiosClient.delete(`/api/admin/users/${userId}`);
   },

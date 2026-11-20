@@ -83,6 +83,20 @@ public class AdminUserService {
         return UserResponse.fromUser(saved);
     }
 
+    public UserResponse updateUserRole(String userId, Role newRole, UserDetailsImpl currentAdmin) {
+        if (currentAdmin.getId().equals(userId) && newRole != Role.ROLE_ADMIN) {
+            throw new AppException("Action blocked: You cannot demote your own active administrator account.");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException("User not found with id: " + userId));
+
+        user.setRole(newRole);
+        user.setUpdatedAt(LocalDateTime.now());
+        User saved = userRepository.save(user);
+        return UserResponse.fromUser(saved);
+    }
+
     public void deleteUser(String userId, UserDetailsImpl currentAdmin) {
         if (currentAdmin.getId().equals(userId)) {
             throw new AppException("Action blocked: You cannot delete your own administrator account.");
