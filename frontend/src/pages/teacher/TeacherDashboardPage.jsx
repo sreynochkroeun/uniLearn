@@ -8,14 +8,21 @@ export const TeacherDashboardPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+      {/* Instructor Academic Header */}
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Instructor Portal</h1>
-          <p className="text-slate-500 text-sm">Manage your course curriculum, learning materials, and student submissions.</p>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-800">
+              Instructor
+            </span>
+            <span className="text-xs text-slate-500">• Term 2025-2026</span>
+          </div>
+          <h1 className="text-2xl font-bold text-slate-900">Welcome: {user?.name}</h1>
         </div>
+
         <Link
           to="/teacher/courses/new"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-xs transition"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition self-start sm:self-center"
         >
           <PlusCircle className="w-4 h-4" />
           Create New Course
@@ -68,7 +75,7 @@ export const TeacherDashboardPage = () => {
         </p>
         <Link
           to="/teacher/courses/new"
-          className="inline-flex items-center gap-1.5 text-blue-600 font-semibold text-sm hover:underline"
+          className="inline-flex items-center gap-1.5 text-blue-700 font-semibold text-sm hover:underline"
         >
           Create your first course →
         </Link>

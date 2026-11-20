@@ -7,9 +7,17 @@ export const AdminDashboardPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="pb-4 border-b border-slate-200">
-        <h1 className="text-2xl font-bold text-slate-800">System Administration</h1>
-        <p className="text-slate-500 text-sm">Monitor platform health, manage user accounts, and oversee courses.</p>
+      {/* Admin Academic Header */}
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-100 text-purple-800">
+              Administrator
+            </span>
+            <span className="text-xs text-slate-500">• Term 2025-2026</span>
+          </div>
+          <h1 className="text-2xl font-bold text-slate-900">Welcome: {user?.name}</h1>
+        </div>
       </div>
 
       <div className="grid sm:grid-cols-4 gap-4">
