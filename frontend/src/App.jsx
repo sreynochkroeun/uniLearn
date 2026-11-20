@@ -8,11 +8,13 @@ import { ProtectedRoute } from './components/common/ProtectedRoute';
 // Authentic University Auth Gateway
 import { AuthPage } from './pages/auth/AuthPage';
 import { CourseCatalogPage } from './pages/common/CourseCatalogPage';
+import { CourseDetailPage } from './pages/common/CourseDetailPage';
 import { NotFoundPage } from './pages/common/NotFoundPage';
 
-// Dashboards
+// Dashboards & Courses
 import { StudentDashboardPage } from './pages/student/StudentDashboardPage';
 import { TeacherDashboardPage } from './pages/teacher/TeacherDashboardPage';
+import { CreateCoursePage } from './pages/teacher/CreateCoursePage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 
 // Root redirect handler based on authentication state
@@ -50,8 +52,9 @@ function App() {
             
             {/* Main Application with Navbar, Sidebar, and Footer */}
             <Route element={<MainLayout />}>
-              {/* Academic Course Directory */}
+              {/* Academic Course Directory & Syllabus */}
               <Route path="/courses" element={<CourseCatalogPage />} />
+              <Route path="/courses/:id" element={<CourseDetailPage />} />
 
               {/* Student Portal */}
               <Route
@@ -69,6 +72,14 @@ function App() {
                 element={
                   <ProtectedRoute allowedRoles={['ROLE_TEACHER', 'ROLE_ADMIN']}>
                     <TeacherDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/teacher/courses/new"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_TEACHER', 'ROLE_ADMIN']}>
+                    <CreateCoursePage />
                   </ProtectedRoute>
                 }
               />

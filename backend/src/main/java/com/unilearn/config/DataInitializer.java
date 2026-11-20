@@ -1,7 +1,7 @@
 package com.unilearn.config;
 
-import com.unilearn.model.Role;
-import com.unilearn.model.User;
+import com.unilearn.model.*;
+import com.unilearn.repository.CourseRepository;
 import com.unilearn.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,6 +9,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
@@ -19,14 +25,17 @@ public class DataInitializer implements CommandLineRunner {
     private UserRepository userRepository;
 
     @Autowired
+    private CourseRepository courseRepository;
+
+    @Autowired
     private PasswordEncoder encoder;
 
     @Override
     public void run(String... args) {
+        // 1. Seed Accounts if empty
         if (userRepository.count() == 0) {
             logger.info("Database empty. Seeding initial academic accounts for testing...");
 
-            // 1. Seed Admin
             User admin = User.builder()
                     .name("Hệ Thống Admin")
                     .email("admin@unilearn.edu")
@@ -36,7 +45,6 @@ public class DataInitializer implements CommandLineRunner {
                     .build();
             userRepository.save(admin);
 
-            // 2. Seed Teacher
             User teacher = User.builder()
                     .name("TS. Nguyen Van B (Giảng viên)")
                     .email("teacher@unilearn.edu")
@@ -46,7 +54,6 @@ public class DataInitializer implements CommandLineRunner {
                     .build();
             userRepository.save(teacher);
 
-            // 3. Seed Student
             User student = User.builder()
                     .name("Nguyen Van A (Sinh viên)")
                     .email("student@unilearn.edu")
@@ -57,6 +64,179 @@ public class DataInitializer implements CommandLineRunner {
             userRepository.save(student);
 
             logger.info("Seeded 3 default accounts: admin@unilearn.edu, teacher@unilearn.edu, student@unilearn.edu");
+        }
+
+        // 2. Seed Academic Courses if empty
+        if (courseRepository.count() == 0) {
+            logger.info("No courses found. Seeding initial university courses with syllabus, slides, and quizzes...");
+
+            User teacher = userRepository.findByEmail("teacher@unilearn.edu").orElse(null);
+            String teacherId = teacher != null ? teacher.getId() : "teacher_demo_id";
+            String teacherName = teacher != null ? teacher.getName() : "TS. Nguyen Van B";
+            String teacherEmail = teacher != null ? teacher.getEmail() : "teacher@unilearn.edu";
+
+            // --- Course 1: Database Systems ---
+            List<CourseModule> dbModules = new ArrayList<>();
+
+            // Module 1: Introduction & Relational Model
+            List<Question> dbQuestions = new ArrayList<>();
+            dbQuestions.add(Question.builder()
+                    .id(UUID.randomUUID().toString())
+                    .type(QuestionType.QCM)
+                    .prompt("Which constraint ensures that every row in a database table is uniquely identifiable and not null?")
+                    .options(Arrays.asList("FOREIGN KEY", "PRIMARY KEY", "CHECK", "DEFAULT"))
+                    .correctOptionIndex(1)
+                    .explanation("PRIMARY KEY uniquely identifies each record in a table and strictly forbids NULL values.")
+                    .points(1)
+                    .build());
+
+            dbQuestions.add(Question.builder()
+                    .id(UUID.randomUUID().toString())
+                    .type(QuestionType.QCM)
+                    .prompt("Which Normal Form removes partial functional dependencies on a composite primary key?")
+                    .options(Arrays.asList("1NF", "2NF", "3NF", "BCNF"))
+                    .correctOptionIndex(1)
+                    .explanation("Second Normal Form (2NF) addresses partial key dependencies.")
+                    .points(1)
+                    .build());
+
+            dbQuestions.add(Question.builder()
+                    .id(UUID.randomUUID().toString())
+                    .type(QuestionType.FILL_BLANK)
+                    .prompt("The standard language used to create, query, and manipulate relational databases is ______.")
+                    .correctAnswer("SQL")
+                    .explanation("SQL stands for Structured Query Language.")
+                    .points(1)
+                    .build());
+
+            Quiz dbQuiz1 = Quiz.builder()
+                    .id(UUID.randomUUID().toString())
+                    .title("Week 1 Checkpoint: Relational Model & SQL Basics")
+                    .description("Test your understanding of primary keys, normal forms, and SQL queries.")
+                    .durationMinutes(10)
+                    .questions(dbQuestions)
+                    .build();
+
+            CourseMaterial dbSlide1 = CourseMaterial.builder()
+                    .id(UUID.randomUUID().toString())
+                    .title("Lecture 1: Introduction to DBMS & Relational Algebra")
+                    .fileUrl("/uploads/materials/sample_lecture1.pdf")
+                    .originalFileName("Lecture1_DBMS_Intro.pdf")
+                    .fileType("pdf")
+                    .fileSize(1024 * 512)
+                    .uploadedAt(LocalDateTime.now())
+                    .build();
+
+            CourseModule dbModule1 = CourseModule.builder()
+                    .id(UUID.randomUUID().toString())
+                    .weekNumber(1)
+                    .title("Week 1: Introduction to Relational Databases")
+                    .description("Foundations of DBMS, entity relationships, and relational integrity rules.")
+                    .materials(new ArrayList<>(List.of(dbSlide1)))
+                    .quizzes(new ArrayList<>(List.of(dbQuiz1)))
+                    .build();
+
+            CourseModule dbModule2 = CourseModule.builder()
+                    .id(UUID.randomUUID().toString())
+                    .weekNumber(2)
+                    .title("Week 2: SQL Advanced Queries & Indexing")
+                    .description("Deep dive into JOINs, subqueries, indexing mechanisms (B-Tree), and execution plans.")
+                    .materials(new ArrayList<>())
+                    .quizzes(new ArrayList<>())
+                    .build();
+
+            dbModules.add(dbModule1);
+            dbModules.add(dbModule2);
+
+            Course dbCourse = Course.builder()
+                    .code("IT3080")
+                    .title("Database Systems (Hệ Cơ sở dữ liệu)")
+                    .description("Comprehensive university course covering relational data models, SQL querying, schema normalization, indexing, transaction management, and ACID properties.")
+                    .credits(3)
+                    .semester("20261")
+                    .teacherId(teacherId)
+                    .teacherName(teacherName)
+                    .teacherEmail(teacherEmail)
+                    .status(CourseStatus.PUBLISHED)
+                    .modules(dbModules)
+                    .enrolledCount(0)
+                    .createdAt(LocalDateTime.now())
+                    .updatedAt(LocalDateTime.now())
+                    .build();
+
+            courseRepository.save(dbCourse);
+
+            // --- Course 2: Software Engineering ---
+            List<CourseModule> seModules = new ArrayList<>();
+            List<Question> seQuestions = new ArrayList<>();
+
+            seQuestions.add(Question.builder()
+                    .id(UUID.randomUUID().toString())
+                    .type(QuestionType.QCM)
+                    .prompt("In Agile Scrum, who is primarily responsible for maximizing the value of the product resulting from work of the team?")
+                    .options(Arrays.asList("Scrum Master", "Product Owner", "Software Architect", "Lead Developer"))
+                    .correctOptionIndex(1)
+                    .explanation("The Product Owner is explicitly accountable for maximizing product value and managing the product backlog.")
+                    .points(1)
+                    .build());
+
+            seQuestions.add(Question.builder()
+                    .id(UUID.randomUUID().toString())
+                    .type(QuestionType.FILL_BLANK)
+                    .prompt("A fixed timeboxed iteration in Scrum during which a usable increment is created is called a ______.")
+                    .correctAnswer("Sprint")
+                    .explanation("A Sprint is a repeatable work cycle that typically lasts 1 to 4 weeks.")
+                    .points(1)
+                    .build());
+
+            Quiz seQuiz1 = Quiz.builder()
+                    .id(UUID.randomUUID().toString())
+                    .title("Week 1 Checkpoint: Agile & Scrum Frameworks")
+                    .description("Quick knowledge check on Scrum roles, events, and artifacts.")
+                    .durationMinutes(10)
+                    .questions(seQuestions)
+                    .build();
+
+            CourseMaterial seSlide1 = CourseMaterial.builder()
+                    .id(UUID.randomUUID().toString())
+                    .title("Lecture 1: Software Lifecycle & Agile Principles")
+                    .fileUrl("/uploads/materials/sample_lecture1_se.pdf")
+                    .originalFileName("Lecture1_SE_Agile.pdf")
+                    .fileType("pdf")
+                    .fileSize(1024 * 768)
+                    .uploadedAt(LocalDateTime.now())
+                    .build();
+
+            CourseModule seModule1 = CourseModule.builder()
+                    .id(UUID.randomUUID().toString())
+                    .weekNumber(1)
+                    .title("Week 1: Software Development Life Cycle (SDLC) & Agile")
+                    .description("Evolution from Waterfall to Agile Scrum, roles, user stories, and continuous delivery.")
+                    .materials(new ArrayList<>(List.of(seSlide1)))
+                    .quizzes(new ArrayList<>(List.of(seQuiz1)))
+                    .build();
+
+            seModules.add(seModule1);
+
+            Course seCourse = Course.builder()
+                    .code("IT3180")
+                    .title("Software Engineering (Kỹ thuật phần mềm)")
+                    .description("Principles and methods for professional software development, requirements engineering, design patterns, Agile/Scrum processes, and automated testing.")
+                    .credits(3)
+                    .semester("20261")
+                    .teacherId(teacherId)
+                    .teacherName(teacherName)
+                    .teacherEmail(teacherEmail)
+                    .status(CourseStatus.PUBLISHED)
+                    .modules(seModules)
+                    .enrolledCount(0)
+                    .createdAt(LocalDateTime.now())
+                    .updatedAt(LocalDateTime.now())
+                    .build();
+
+            courseRepository.save(seCourse);
+
+            logger.info("Successfully seeded 2 courses: IT3080 & IT3180 with modules, materials, and quizzes!");
         }
     }
 }

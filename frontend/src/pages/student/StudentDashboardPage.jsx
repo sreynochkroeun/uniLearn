@@ -1,23 +1,33 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BookOpen,
   Sparkles,
   Award,
   ArrowRight,
-  Calendar,
-  Clock,
   GraduationCap,
-  FileCheck2,
-  AlertCircle
+  Clock,
+  PlayCircle,
+  FileCheck2
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { courseService } from '../../api/courseService';
 
 export const StudentDashboardPage = () => {
   const { user } = useAuth();
+  const [enrollments, setEnrollments] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    courseService
+      .getMyEnrollments()
+      .then((res) => setEnrollments(res.data || []))
+      .catch((err) => console.error(err))
+      .finally(() => setLoading(false));
+  }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto">
       {/* Student Academic Header */}
       <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -35,7 +45,7 @@ export const StudentDashboardPage = () => {
           className="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition self-start sm:self-center"
         >
           <BookOpen className="w-4 h-4" />
-          Enroll in Courses
+          Explore Course Catalog
         </Link>
       </div>
 
@@ -46,61 +56,121 @@ export const StudentDashboardPage = () => {
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <GraduationCap className="w-5 h-5 text-blue-700" />
-              My Enrolled Courses
+              My Enrolled Courses ({enrollments.length})
             </h2>
             <Link to="/courses" className="text-xs font-semibold text-blue-700 hover:underline">
               View All Courses →
             </Link>
           </div>
 
-          {/* Empty State */}
-          <div className="bg-white p-8 rounded-xl border border-slate-200 text-center py-12 space-y-3 shadow-2xs">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-slate-400" />
+          {loading ? (
+            <div className="py-12 text-center bg-white rounded-xl border border-slate-200">
+              <div className="w-6 h-6 border-2 border-blue-800 border-t-transparent rounded-full animate-spin mx-auto" />
             </div>
-            <h3 className="font-bold text-slate-800 text-sm">No courses currently enrolled</h3>
-            <p className="text-slate-500 text-xs max-w-sm mx-auto leading-relaxed">
-              You are not registered in any coursework for this semester yet. Browse the curriculum directory to register for courses.
-            </p>
-            <Link
-              to="/courses"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-lg transition"
-            >
-              Browse Course Catalog <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          ) : enrollments.length > 0 ? (
+            <div className="grid sm:grid-cols-2 gap-4">
+              {enrollments.map((enr) => (
+                <div
+                  key={enr.id}
+                  className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs hover:shadow-md transition flex flex-col justify-between"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">
+                        {enr.courseCode}
+                      </span>
+                      <span className="text-[11px] font-bold text-blue-700">
+                        {enr.progressPercent}%
+                      </span>
+                    </div>
+
+                    <h3 className="font-bold text-sm text-slate-900 line-clamp-2">
+                      {enr.courseTitle}
+                    </h3>
+
+                    {/* Progress Bar */}
+                    <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                      <div
+                        className="h-full bg-blue-600 rounded-full transition-all duration-500"
+                        style={{ width: `${enr.progressPercent}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span className="text-[11px] text-slate-400">
+                      {enr.quizResults?.length || 0} Quizzes Completed
+                    </span>
+
+                    <Link
+                      to={`/courses/${enr.courseId}`}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900"
+                    >
+                      Continue <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            /* Empty State */
+            <div className="bg-white p-8 rounded-xl border border-slate-200 text-center py-12 space-y-3 shadow-2xs">
+              <div className="w-12 h-12 mx-auto rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center">
+                <BookOpen className="w-6 h-6 text-slate-400" />
+              </div>
+              <h3 className="font-bold text-slate-800 text-sm">No courses currently enrolled</h3>
+              <p className="text-slate-500 text-xs max-w-sm mx-auto leading-relaxed">
+                You are not registered in any coursework for this semester yet. Browse the curriculum directory to register for courses.
+              </p>
+              <Link
+                to="/courses"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-lg transition"
+              >
+                Browse Course Catalog <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
         </div>
 
-        {/* Right Column: Academic Widgets */}
-        <div className="space-y-5">
-          {/* Upcoming Assignment Deadlines */}
-          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-amber-600" />
-              Upcoming Deadlines
-            </h3>
-            <div className="p-4 bg-slate-50 rounded-lg text-center text-xs text-slate-500">
-              No pending assignments due this week.
+        {/* Right Column: AI Tutor & Academic Stats */}
+        <div className="space-y-6">
+          <div className="bg-gradient-to-br from-blue-900 to-indigo-900 text-white p-6 rounded-2xl shadow-sm relative overflow-hidden">
+            <div className="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 rounded-full bg-blue-600/30 blur-xl" />
+            <div className="flex items-center gap-2 mb-3">
+              <Sparkles className="w-5 h-5 text-amber-300" />
+              <span className="font-bold text-xs uppercase tracking-wider text-blue-200">
+                AI Academic Tutor
+              </span>
+            </div>
+            <h3 className="text-lg font-bold leading-tight mb-2">Have questions on your syllabus?</h3>
+            <p className="text-blue-100/80 text-xs leading-relaxed mb-4">
+              Your AI course assistant will help explain complex slides, summarize weekly modules, and practice quizzes.
+            </p>
+            <div className="text-[11px] font-semibold text-blue-200 bg-white/10 px-3 py-1.5 rounded-lg inline-block">
+              Stage 5: RAG Gemini Assistant Coming Next
             </div>
           </div>
 
-          {/* AI Academic Tutor Card */}
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 shadow-2xs space-y-3">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-blue-700 text-white rounded-md">
-                <Sparkles className="w-4 h-4" />
+          {/* Quick Academic Summary */}
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+            <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-2">
+              <Award className="w-4 h-4 text-blue-700" />
+              Academic Checkpoints
+            </h3>
+            <div className="space-y-2 text-xs">
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Enrolled Courses:</span>
+                <span className="font-bold text-slate-800">{enrollments.length}</span>
               </div>
-              <span className="text-xs font-bold text-slate-900">AI Course Tutor</span>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Total Credits:</span>
+                <span className="font-bold text-slate-800">{enrollments.length * 3}</span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-slate-500">Academic Status:</span>
+                <span className="font-bold text-emerald-700">Good Standing</span>
+              </div>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Stuck on an assignment or lecture concept? Consult the AI Tutor trained on your course materials.
-            </p>
-            <Link
-              to="/ai-assistant"
-              className="block text-center py-2 px-3 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold transition shadow-2xs"
-            >
-              Open AI Learning Assistant
-            </Link>
           </div>
         </div>
       </div>

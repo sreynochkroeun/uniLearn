@@ -24,6 +24,7 @@ public class UserDetailsImpl implements UserDetails {
     @Getter
     private String name;
 
+    @Getter
     private String email;
 
     @JsonIgnore

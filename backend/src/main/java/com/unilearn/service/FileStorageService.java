@@ -29,6 +29,14 @@ public class FileStorageService {
         }
     }
 
+    public String saveMaterial(MultipartFile file) {
+        return storeFile(file, "materials");
+    }
+
+    public String saveSubmission(MultipartFile file) {
+        return storeFile(file, "submissions");
+    }
+
     public String storeFile(MultipartFile file, String subfolder) {
         if (file.isEmpty()) {
             throw new AppException("Failed to store empty file.");

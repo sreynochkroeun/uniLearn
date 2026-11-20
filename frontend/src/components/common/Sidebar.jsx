@@ -7,7 +7,8 @@ import {
   Award,
   FileCheck2,
   Users,
-  LayoutDashboard
+  LayoutDashboard,
+  PlusCircle
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -25,7 +26,8 @@ export const Sidebar = ({ collapsed = false }) => {
     if (user?.role === 'ROLE_TEACHER') {
       return [
         { to: '/teacher', label: 'Assigned Courses', icon: BookOpen },
-        { to: '/teacher/submissions', label: 'Grading & Submissions', icon: FileCheck2 },
+        { to: '/teacher/courses/new', label: 'Create Course', icon: PlusCircle },
+        { to: '/courses', label: 'Course Directory', icon: BookOpen },
       ];
     }
     // Default to Student
