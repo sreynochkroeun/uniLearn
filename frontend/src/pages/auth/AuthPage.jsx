@@ -33,7 +33,7 @@ export const AuthPage = ({ initialMode = 'login' }) => {
 
     try {
       if (mode === 'login') {
-        const user = await login(email, password);
+        const user = await login(email, password, role);
         redirectUser(user.role);
       } else {
         // Public registration: strictly Student account

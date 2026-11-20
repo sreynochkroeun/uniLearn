@@ -21,8 +21,8 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   }, [token]);
 
-  const login = async (email, password) => {
-    const res = await axiosClient.post('/api/auth/login', { email, password });
+  const login = async (email, password, role) => {
+    const res = await axiosClient.post('/api/auth/login', { email, password, role });
     if (res.success && res.data) {
       const { token: jwtToken, ...userData } = res.data;
       localStorage.setItem('token', jwtToken);

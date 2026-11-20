@@ -17,8 +17,8 @@ export const translations = {
     roleAdmin: "Administrator",
 
     // Auth Gateway
-    portalSignIn: "Portal Sign In",
-    accountRegistration: "Account Registration",
+    portalSignIn: "Sign In",
+    accountRegistration: "Registration",
     selectRole: "Select Your Role:",
     studentRegistrationBadge: "Student Account Registration",
     currentRoleBadge: "Role: Student",
@@ -61,8 +61,8 @@ export const translations = {
     roleAdmin: "Quản trị viên",
 
     // Auth Gateway
-    portalSignIn: "Đăng nhập Cổng",
-    accountRegistration: "Đăng ký tài khoản",
+    portalSignIn: "Đăng nhập",
+    accountRegistration: "Đăng ký",
     selectRole: "Chọn đối tượng đăng nhập:",
     studentRegistrationBadge: "Đăng ký tài khoản Sinh viên",
     currentRoleBadge: "Vai trò: Sinh viên",

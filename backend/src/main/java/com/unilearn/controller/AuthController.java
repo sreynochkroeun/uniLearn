@@ -51,6 +51,12 @@ public class AuthController {
             throw new AppException("Account has been deactivated. Please contact administrator.", HttpStatus.FORBIDDEN);
         }
 
+        // Validate that user's actual role matches requested login role
+        if (loginRequest.getRole() != null && userDetails.getRole() != loginRequest.getRole()) {
+            String roleName = userDetails.getRole().name().replace("ROLE_", "");
+            throw new AppException("Access denied: This account has the role '" + roleName + "' and cannot log in through this portal.", HttpStatus.FORBIDDEN);
+        }
+
         String jwt = jwtUtils.generateJwtToken(userDetails);
 
         JwtResponse response = JwtResponse.builder()
