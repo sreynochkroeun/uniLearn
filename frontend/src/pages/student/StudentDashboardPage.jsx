@@ -23,11 +23,11 @@ export const StudentDashboardPage = () => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-800">
-              Student ID: #{user?.id ? user.id.substring(0, 6).toUpperCase() : 'STU-2026'}
+              Student
             </span>
             <span className="text-xs text-slate-500">• Term 2025-2026</span>
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Student Portal: {user?.name}</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Welcome: {user?.name}</h1>
           <p className="text-slate-500 text-xs mt-0.5">
             Registered Email: {user?.email} • Status: <span className="text-emerald-600 font-semibold">Active Enrollment</span>
           </p>
