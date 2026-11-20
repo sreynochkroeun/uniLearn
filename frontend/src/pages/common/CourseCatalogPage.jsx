@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, BookOpen, Clock, User, ArrowRight, CheckCircle2, Award, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { courseService } from '../../api/courseService';
 
 export const CourseCatalogPage = () => {
   const { user, isAuthenticated } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const [courses, setCourses] = useState([]);
@@ -70,10 +72,10 @@ export const CourseCatalogPage = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-            Academic Course Catalog
+            {t.catalogTitle}
           </h1>
           <p className="text-slate-500 text-xs sm:text-sm mt-1">
-            Browse accredited university courses, access lecture materials, and test your knowledge with interactive checkpoints.
+            {t.catalogDesc}
           </p>
         </div>
 
@@ -82,7 +84,7 @@ export const CourseCatalogPage = () => {
             to="/teacher/courses/new"
             className="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition self-start md:self-center"
           >
-            + Create New Course
+            + {t.sidebarCreateCourse}
           </Link>
         )}
       </div>
@@ -94,7 +96,7 @@ export const CourseCatalogPage = () => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search courses by course code (e.g. IT3080), title, or instructor..."
+            placeholder={t.catalogSearchPlaceholder}
             className="w-full pl-10 pr-4 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-blue-700 transition shadow-2xs"
           />
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -124,7 +126,7 @@ export const CourseCatalogPage = () => {
                       {course.code}
                     </span>
                     <span className="text-[11px] font-semibold text-slate-500">
-                      {course.credits} Credits • Sem {course.semester}
+                      {course.credits} {t.catalogCredits} • {t.catalogSemester} {course.semester}
                     </span>
                   </div>
 
@@ -146,7 +148,7 @@ export const CourseCatalogPage = () => {
                     </div>
                     <div className="flex items-center gap-1">
                       <BookOpen className="w-3.5 h-3.5 text-slate-400" />
-                      {course.modules?.length || 0} Modules
+                      {course.modules?.length || 0} {t.catalogModules}
                     </div>
                   </div>
                 </div>
@@ -157,14 +159,14 @@ export const CourseCatalogPage = () => {
                     to={`/courses/${course.id}`}
                     className="text-xs font-bold text-blue-700 hover:text-blue-900"
                   >
-                    View Syllabus →
+                    {t.catalogViewSyllabus}
                   </Link>
 
                   {user?.role === 'ROLE_STUDENT' && (
                     <div>
                       {enrolled ? (
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Enrolled
+                          <CheckCircle2 className="w-3.5 h-3.5" /> {t.catalogEnrolled}
                         </span>
                       ) : (
                         <button
@@ -172,7 +174,7 @@ export const CourseCatalogPage = () => {
                           disabled={isEnrolling}
                           className="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition disabled:opacity-50"
                         >
-                          {isEnrolling ? 'Enrolling...' : 'Enroll Now'}
+                          {isEnrolling ? '...' : t.catalogEnrollNow}
                         </button>
                       )}
                     </div>
@@ -183,7 +185,7 @@ export const CourseCatalogPage = () => {
                       to="/login"
                       className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition"
                     >
-                      Sign In to Enroll
+                      {t.catalogSignInToEnroll}
                     </Link>
                   )}
                 </div>
@@ -194,9 +196,9 @@ export const CourseCatalogPage = () => {
       ) : (
         <div className="bg-white p-12 rounded-2xl border border-dashed border-slate-300 text-center space-y-3">
           <BookOpen className="w-12 h-12 text-slate-300 mx-auto" />
-          <h3 className="font-semibold text-slate-700 text-sm">No courses matching your search</h3>
+          <h3 className="font-semibold text-slate-700 text-sm">{t.catalogEmptyTitle}</h3>
           <p className="text-slate-500 text-xs max-w-sm mx-auto">
-            Try adjusting your search criteria or clear the search field to explore all available university courses.
+            {t.catalogEmptyDesc}
           </p>
         </div>
       )}

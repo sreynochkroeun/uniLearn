@@ -11,31 +11,33 @@ import {
   PlusCircle
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const Sidebar = ({ collapsed = false }) => {
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   const getLinks = () => {
     if (user?.role === 'ROLE_ADMIN') {
       return [
-        { to: '/admin', label: 'System Overview', icon: LayoutDashboard },
-        { to: '/admin/users', label: 'Account Directory', icon: Users },
-        { to: '/courses', label: 'Curriculum & Courses', icon: BookOpen },
+        { to: '/admin', label: t.sidebarSystemOverview, icon: LayoutDashboard },
+        { to: '/admin/users', label: t.sidebarAccountDirectory, icon: Users },
+        { to: '/courses', label: t.sidebarCurriculumCourses, icon: BookOpen },
       ];
     }
     if (user?.role === 'ROLE_TEACHER') {
       return [
-        { to: '/teacher', label: 'Assigned Courses', icon: BookOpen },
-        { to: '/teacher/courses/new', label: 'Create Course', icon: PlusCircle },
-        { to: '/courses', label: 'Course Directory', icon: BookOpen },
+        { to: '/teacher', label: t.sidebarAssignedCourses, icon: BookOpen },
+        { to: '/teacher/courses/new', label: t.sidebarCreateCourse, icon: PlusCircle },
+        { to: '/courses', label: t.sidebarCourseDirectory, icon: BookOpen },
       ];
     }
     // Default to Student
     return [
-      { to: '/dashboard', label: 'Enrolled Courses', icon: GraduationCap },
-      { to: '/courses', label: 'Course Directory', icon: BookOpen },
-      { to: '/grades', label: 'Grades & Academic Progress', icon: Award },
-      { to: '/ai-assistant', label: 'AI Course Tutor', icon: Sparkles, badge: 'AI' },
+      { to: '/dashboard', label: t.sidebarEnrolledCourses, icon: GraduationCap },
+      { to: '/courses', label: t.sidebarCourseDirectory, icon: BookOpen },
+      { to: '/grades', label: t.sidebarGrades, icon: Award },
+      { to: '/ai-assistant', label: t.sidebarAiTutor, icon: Sparkles, badge: 'AI' },
     ];
   };
 
@@ -52,10 +54,10 @@ export const Sidebar = ({ collapsed = false }) => {
         {!collapsed && (
           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-3">
             {user?.role === 'ROLE_ADMIN'
-              ? 'Administration Panel'
+              ? t.sidebarAdminPanel
               : user?.role === 'ROLE_TEACHER'
-              ? 'Instructor Portal'
-              : 'Student Portal'}
+              ? t.sidebarInstructorPortal
+              : t.sidebarStudentPortal}
           </div>
         )}
 

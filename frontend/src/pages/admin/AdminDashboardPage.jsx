@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, BookOpen, ShieldCheck, Activity, UserPlus, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { adminService } from '../../api/adminService';
 
 export const AdminDashboardPage = () => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -24,11 +26,11 @@ export const AdminDashboardPage = () => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-100 text-purple-800">
-              System Administrator
+              {t.roleAdmin}
             </span>
-            <span className="text-xs text-slate-500">• Term 2025-2026</span>
+            <span className="text-xs text-slate-500">• {t.termLabel}</span>
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Welcome: {user?.name}</h1>
+          <h1 className="text-2xl font-bold text-slate-900">{t.welcomeUser}: {user?.name}</h1>
         </div>
 
         <Link
@@ -36,7 +38,7 @@ export const AdminDashboardPage = () => {
           className="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition self-start sm:self-center"
         >
           <UserPlus className="w-4 h-4" />
-          Manage Accounts & Privileges
+          {t.adminDirectoryTitle}
         </Link>
       </div>
 
@@ -51,7 +53,7 @@ export const AdminDashboardPage = () => {
               <div className="text-2xl font-extrabold text-slate-800">
                 {stats?.totalUsers ?? '...'}
               </div>
-              <div className="text-xs text-slate-500 font-medium">Total Registered Users</div>
+              <div className="text-xs text-slate-500 font-medium">{t.adminTotalAccounts}</div>
             </div>
           </div>
         </div>
@@ -65,7 +67,7 @@ export const AdminDashboardPage = () => {
               <div className="text-2xl font-extrabold text-slate-800">
                 {stats?.courseCount ?? '...'}
               </div>
-              <div className="text-xs text-slate-500 font-medium">University Courses</div>
+              <div className="text-xs text-slate-500 font-medium">{t.sidebarCurriculumCourses}</div>
             </div>
           </div>
         </div>
@@ -79,7 +81,7 @@ export const AdminDashboardPage = () => {
               <div className="text-2xl font-extrabold text-slate-800">
                 {stats?.teacherCount ?? '...'}
               </div>
-              <div className="text-xs text-slate-500 font-medium">Faculty Instructors</div>
+              <div className="text-xs text-slate-500 font-medium">{t.adminFacultyInstructors}</div>
             </div>
           </div>
         </div>
@@ -91,7 +93,7 @@ export const AdminDashboardPage = () => {
             </div>
             <div>
               <div className="text-2xl font-extrabold text-emerald-600">Online</div>
-              <div className="text-xs text-slate-500 font-medium">Atlas Live & Secure</div>
+              <div className="text-xs text-slate-500 font-medium">{t.portalActive}</div>
             </div>
           </div>
         </div>
