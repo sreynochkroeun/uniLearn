@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { GraduationCap, LogOut, BookOpen, LayoutDashboard, Calendar, Globe } from 'lucide-react';
+import { GraduationCap, LogOut, BookOpen, LayoutDashboard, Calendar, Globe, Menu } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 
-export const Navbar = () => {
+export const Navbar = ({ onToggleSidebar }) => {
   const { user, isAuthenticated, logout } = useAuth();
   const { t, language, setLanguage } = useLanguage();
   const navigate = useNavigate();
@@ -75,20 +75,33 @@ export const Navbar = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14">
           
-          {/* Logo & University Title */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-8 h-8 rounded bg-blue-800 flex items-center justify-center text-white shadow-2xs">
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-base font-bold text-slate-900 leading-none">
-                uni<span className="text-blue-800">Learn</span>
-              </span>
-              <span className="text-[10px] text-slate-500 font-medium">
-                {t.academicPortal}
-              </span>
-            </div>
-          </Link>
+          {/* Left: Sandwich (Menu) Icon + Logo & University Title */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {isAuthenticated && onToggleSidebar && (
+              <button
+                type="button"
+                onClick={onToggleSidebar}
+                className="p-1.5 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition"
+                title="Toggle Sidebar Menu"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+            )}
+
+            <Link to="/" className="flex items-center gap-2.5 group">
+              <div className="w-8 h-8 rounded bg-blue-800 flex items-center justify-center text-white shadow-2xs">
+                <GraduationCap className="w-5 h-5" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-base font-bold text-slate-900 leading-none">
+                  uni<span className="text-blue-800">Learn</span>
+                </span>
+                <span className="text-[10px] text-slate-500 font-medium">
+                  {t.academicPortal}
+                </span>
+              </div>
+            </Link>
+          </div>
 
           {/* Right Action Area */}
           <div className="flex items-center gap-3">
