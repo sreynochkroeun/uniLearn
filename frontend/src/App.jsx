@@ -16,6 +16,7 @@ import { StudentDashboardPage } from './pages/student/StudentDashboardPage';
 import { TeacherDashboardPage } from './pages/teacher/TeacherDashboardPage';
 import { CreateCoursePage } from './pages/teacher/CreateCoursePage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 
 // Root redirect handler based on authentication state
 const RootGateway = () => {
@@ -90,6 +91,14 @@ function App() {
                 element={
                   <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
                     <AdminDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/users"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
+                    <AdminUsersPage />
                   </ProtectedRoute>
                 }
               />

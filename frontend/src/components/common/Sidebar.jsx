@@ -20,7 +20,7 @@ export const Sidebar = ({ collapsed = false }) => {
       return [
         { to: '/admin', label: 'System Overview', icon: LayoutDashboard },
         { to: '/admin/users', label: 'Account Directory', icon: Users },
-        { to: '/admin/courses', label: 'Curriculum & Courses', icon: BookOpen },
+        { to: '/courses', label: 'Curriculum & Courses', icon: BookOpen },
       ];
     }
     if (user?.role === 'ROLE_TEACHER') {
