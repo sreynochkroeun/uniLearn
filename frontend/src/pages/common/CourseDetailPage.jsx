@@ -25,6 +25,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { courseService } from '../../api/courseService';
 import { QuizModal } from '../../components/quiz/QuizModal';
+import { LessonCommentsSection } from '../../components/comments/LessonCommentsSection';
 
 export const CourseDetailPage = () => {
   const { id } = useParams();
@@ -676,6 +677,15 @@ export const CourseDetailPage = () => {
                     <p className="text-xs text-slate-400 italic">No quizzes added yet.</p>
                   )}
                 </div>
+
+                {/* 3. Lesson Q&A & Clarifications (Strictly Private Student-Teacher Channel) */}
+                <LessonCommentsSection
+                  courseId={course.id}
+                  moduleId={module.id}
+                  weekNumber={module.weekNumber}
+                  isTeacherOrAdmin={isTeacherOrAdmin}
+                  isEnrolled={isEnrolled}
+                />
               </div>
             </div>
           ))
