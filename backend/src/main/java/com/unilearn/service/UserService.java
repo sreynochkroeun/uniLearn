@@ -21,6 +21,9 @@ public class UserService {
     private UserRepository userRepository;
 
     @Autowired
+    private com.unilearn.repository.CourseRepository courseRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Autowired
@@ -36,6 +39,14 @@ public class UserService {
         user.setName(request.getName().trim());
         user.setUpdatedAt(LocalDateTime.now());
         User updated = userRepository.save(user);
+
+        // Cascade name change to all courses assigned to this instructor
+        java.util.List<com.unilearn.model.Course> courses = courseRepository.findByTeacherId(user.getId());
+        for (com.unilearn.model.Course c : courses) {
+            c.setTeacherName(user.getName());
+            courseRepository.save(c);
+        }
+
         return UserResponse.fromUser(updated);
     }
 

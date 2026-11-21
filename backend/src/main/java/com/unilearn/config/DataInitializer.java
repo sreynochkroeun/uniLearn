@@ -46,7 +46,7 @@ public class DataInitializer implements CommandLineRunner {
             userRepository.save(admin);
 
             User teacher = User.builder()
-                    .name("TS. Nguyen Van B (Giảng viên)")
+                    .name("TS. Nguyen Van Thanh (Giảng viên)")
                     .email("teacher@unilearn.edu")
                     .password(encoder.encode("password123"))
                     .role(Role.ROLE_TEACHER)
@@ -72,7 +72,7 @@ public class DataInitializer implements CommandLineRunner {
 
             User teacher = userRepository.findByEmail("teacher@unilearn.edu").orElse(null);
             String teacherId = teacher != null ? teacher.getId() : "teacher_demo_id";
-            String teacherName = teacher != null ? teacher.getName() : "TS. Nguyen Van B";
+            String teacherName = teacher != null ? teacher.getName() : "TS. Nguyen Van Thanh";
             String teacherEmail = teacher != null ? teacher.getEmail() : "teacher@unilearn.edu";
 
             // --- Course 1: Database Systems ---
@@ -237,6 +237,28 @@ public class DataInitializer implements CommandLineRunner {
             courseRepository.save(seCourse);
 
             logger.info("Successfully seeded 2 courses: IT3080 & IT3180 with modules, materials, and quizzes!");
+        }
+
+        // 3. Sync all courses with latest teacher names from Users collection
+        List<Course> allCourses = courseRepository.findAll();
+        for (Course c : allCourses) {
+            boolean changed = false;
+            if (c.getTeacherId() != null) {
+                User t = userRepository.findById(c.getTeacherId()).orElse(null);
+                if (t != null && !t.getName().equals(c.getTeacherName())) {
+                    c.setTeacherName(t.getName());
+                    c.setTeacherEmail(t.getEmail());
+                    changed = true;
+                }
+            }
+            if ("TS. Nguyen Van B".equals(c.getTeacherName()) || "TS. Nguyen Van B (Giảng viên)".equals(c.getTeacherName())) {
+                c.setTeacherName("TS. Nguyen Van Thanh");
+                changed = true;
+            }
+            if (changed) {
+                courseRepository.save(c);
+                logger.info("Synchronized course {} with updated instructor name: {}", c.getCode(), c.getTeacherName());
+            }
         }
     }
 }

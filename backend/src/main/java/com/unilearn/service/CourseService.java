@@ -70,17 +70,34 @@ public class CourseService {
     }
 
     public Course getCourseById(String courseId) {
-        return courseRepository.findById(courseId)
+        Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new AppException("Course not found with id: " + courseId));
+        enrichWithLatestTeacherNames(java.util.Collections.singletonList(course));
+        return course;
     }
 
     public List<Course> getPublishedCourses(String search) {
+        List<Course> courses;
         if (search != null && !search.trim().isEmpty()) {
-            return courseRepository.findByTitleContainingIgnoreCaseOrCodeContainingIgnoreCase(
+            courses = courseRepository.findByTitleContainingIgnoreCaseOrCodeContainingIgnoreCase(
                     search.trim(), search.trim()
             ).stream().filter(c -> c.getStatus() == CourseStatus.PUBLISHED).toList();
+        } else {
+            courses = courseRepository.findByStatus(CourseStatus.PUBLISHED);
         }
-        return courseRepository.findByStatus(CourseStatus.PUBLISHED);
+        enrichWithLatestTeacherNames(courses);
+        return courses;
+    }
+
+    private void enrichWithLatestTeacherNames(List<Course> courses) {
+        for (Course c : courses) {
+            if (c.getTeacherId() != null) {
+                userRepository.findById(c.getTeacherId()).ifPresent(u -> {
+                    c.setTeacherName(u.getName());
+                    c.setTeacherEmail(u.getEmail());
+                });
+            }
+        }
     }
 
     public List<Course> getTeacherCourses(UserDetailsImpl currentUser) {
