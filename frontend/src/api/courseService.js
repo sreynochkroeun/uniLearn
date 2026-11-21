@@ -27,6 +27,26 @@ export const courseService = {
     return axiosClient.post(`/api/teacher/courses/${courseId}/modules`, moduleData);
   },
 
+  updateModule: (courseId, moduleId, moduleData) => {
+    return axiosClient.put(`/api/teacher/courses/${courseId}/modules/${moduleId}`, moduleData);
+  },
+
+  deleteModule: (courseId, moduleId) => {
+    return axiosClient.delete(`/api/teacher/courses/${courseId}/modules/${moduleId}`);
+  },
+
+  deleteMaterial: (courseId, moduleId, materialId) => {
+    return axiosClient.delete(
+      `/api/teacher/courses/${courseId}/modules/${moduleId}/materials/${materialId}`
+    );
+  },
+
+  deleteQuiz: (courseId, moduleId, quizId) => {
+    return axiosClient.delete(
+      `/api/teacher/courses/${courseId}/modules/${moduleId}/quizzes/${quizId}`
+    );
+  },
+
   uploadMaterial: (courseId, moduleId, file, title) => {
     const formData = new FormData();
     formData.append('file', file);

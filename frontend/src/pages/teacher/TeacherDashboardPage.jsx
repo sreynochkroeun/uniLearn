@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { PlusCircle, BookOpen, Users, FileCheck2, Settings, ArrowRight, Eye, Trash2 } from 'lucide-react';
+import { PlusCircle, BookOpen, Users, FileCheck2, Settings, ArrowRight, Eye, Trash2, Edit3 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { courseService } from '../../api/courseService';
@@ -10,6 +10,7 @@ export const TeacherDashboardPage = () => {
   const { t } = useLanguage();
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [editingCourse, setEditingCourse] = useState(null);
 
   useEffect(() => {
     fetchCourses();
@@ -46,6 +47,25 @@ export const TeacherDashboardPage = () => {
       fetchCourses();
     } catch (err) {
       alert(err?.message || 'Failed to delete course.');
+    }
+  };
+
+  const handleUpdateCourse = async (e) => {
+    e.preventDefault();
+    if (!editingCourse) return;
+    try {
+      await courseService.updateCourse(editingCourse.id, {
+        code: editingCourse.code,
+        title: editingCourse.title,
+        description: editingCourse.description,
+        credits: Number(editingCourse.credits),
+        semester: editingCourse.semester,
+        status: editingCourse.status,
+      });
+      setEditingCourse(null);
+      fetchCourses();
+    } catch (err) {
+      alert(err?.message || 'Failed to update course.');
     }
   };
 
@@ -171,6 +191,23 @@ export const TeacherDashboardPage = () => {
                     {t.teacherManageSyllabus} <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                   <button
+                    onClick={() =>
+                      setEditingCourse({
+                        id: course.id,
+                        code: course.code,
+                        title: course.title,
+                        description: course.description || '',
+                        credits: course.credits || 3,
+                        semester: course.semester || '20261',
+                        status: course.status,
+                      })
+                    }
+                    className="p-2 text-slate-400 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition"
+                    title="Edit Course Info"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                  <button
                     onClick={() => handleDeleteCourse(course.id)}
                     className="p-2 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition"
                     title="Delete Course"
@@ -191,6 +228,109 @@ export const TeacherDashboardPage = () => {
           </div>
         )}
       </div>
+      {/* Edit Course Modal */}
+      {editingCourse && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <Edit3 className="w-4 h-4 text-blue-700" /> Edit Course: {editingCourse.code}
+            </h3>
+            <form onSubmit={handleUpdateCourse} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Course Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editingCourse.title}
+                  onChange={(e) =>
+                    setEditingCourse({ ...editingCourse, title: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    Credits
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="10"
+                    value={editingCourse.credits}
+                    onChange={(e) =>
+                      setEditingCourse({ ...editingCourse, credits: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    Semester
+                  </label>
+                  <input
+                    type="text"
+                    value={editingCourse.semester}
+                    onChange={(e) =>
+                      setEditingCourse({ ...editingCourse, semester: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Status
+                </label>
+                <select
+                  value={editingCourse.status}
+                  onChange={(e) =>
+                    setEditingCourse({ ...editingCourse, status: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                >
+                  <option value="DRAFT">DRAFT (Hidden from Students)</option>
+                  <option value="PUBLISHED">PUBLISHED (Available in Catalog)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Description
+                </label>
+                <textarea
+                  rows="4"
+                  value={editingCourse.description}
+                  onChange={(e) =>
+                    setEditingCourse({ ...editingCourse, description: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingCourse(null)}
+                  className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 bg-blue-700 text-white text-xs font-bold rounded-lg shadow-2xs hover:bg-blue-800"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

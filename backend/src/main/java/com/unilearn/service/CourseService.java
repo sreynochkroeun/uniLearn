@@ -173,6 +173,71 @@ public class CourseService {
         return courseRepository.save(course);
     }
 
+    public Course updateModule(String courseId, String moduleId, ModuleRequest request, UserDetailsImpl currentUser) {
+        Course course = getCourseById(courseId);
+        validateTeacherOrAdminAccess(course, currentUser);
+
+        CourseModule targetModule = course.getModules().stream()
+                .filter(m -> m.getId().equals(moduleId))
+                .findFirst()
+                .orElseThrow(() -> new AppException("Module not found: " + moduleId));
+
+        if (request.getTitle() != null && !request.getTitle().isBlank()) {
+            targetModule.setTitle(request.getTitle().trim());
+        }
+        if (request.getDescription() != null) {
+            targetModule.setDescription(request.getDescription().trim());
+        }
+        if (request.getWeekNumber() > 0) {
+            targetModule.setWeekNumber(request.getWeekNumber());
+        }
+        course.setUpdatedAt(LocalDateTime.now());
+        return courseRepository.save(course);
+    }
+
+    public Course deleteModule(String courseId, String moduleId, UserDetailsImpl currentUser) {
+        Course course = getCourseById(courseId);
+        validateTeacherOrAdminAccess(course, currentUser);
+
+        if (course.getModules() != null) {
+            course.getModules().removeIf(m -> m.getId().equals(moduleId));
+        }
+        course.setUpdatedAt(LocalDateTime.now());
+        return courseRepository.save(course);
+    }
+
+    public Course deleteMaterial(String courseId, String moduleId, String materialId, UserDetailsImpl currentUser) {
+        Course course = getCourseById(courseId);
+        validateTeacherOrAdminAccess(course, currentUser);
+
+        CourseModule targetModule = course.getModules().stream()
+                .filter(m -> m.getId().equals(moduleId))
+                .findFirst()
+                .orElseThrow(() -> new AppException("Module not found: " + moduleId));
+
+        if (targetModule.getMaterials() != null) {
+            targetModule.getMaterials().removeIf(mat -> mat.getId().equals(materialId));
+        }
+        course.setUpdatedAt(LocalDateTime.now());
+        return courseRepository.save(course);
+    }
+
+    public Course deleteQuiz(String courseId, String moduleId, String quizId, UserDetailsImpl currentUser) {
+        Course course = getCourseById(courseId);
+        validateTeacherOrAdminAccess(course, currentUser);
+
+        CourseModule targetModule = course.getModules().stream()
+                .filter(m -> m.getId().equals(moduleId))
+                .findFirst()
+                .orElseThrow(() -> new AppException("Module not found: " + moduleId));
+
+        if (targetModule.getQuizzes() != null) {
+            targetModule.getQuizzes().removeIf(q -> q.getId().equals(quizId));
+        }
+        course.setUpdatedAt(LocalDateTime.now());
+        return courseRepository.save(course);
+    }
+
     public Course togglePublish(String courseId, UserDetailsImpl currentUser) {
         Course course = getCourseById(courseId);
         validateTeacherOrAdminAccess(course, currentUser);

@@ -17,7 +17,10 @@ import {
   ChevronUp,
   AlertCircle,
   CheckSquare,
-  Square
+  Square,
+  Edit,
+  Edit3,
+  Trash2
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { courseService } from '../../api/courseService';
@@ -38,7 +41,17 @@ export const CourseDetailPage = () => {
   const [activeQuiz, setActiveQuiz] = useState(null);
 
   // Teacher Modals
+  const [showEditCourseModal, setShowEditCourseModal] = useState(false);
+  const [editCourseData, setEditCourseData] = useState({
+    title: '',
+    description: '',
+    credits: 3,
+    semester: '20261',
+    status: 'PUBLISHED',
+  });
+
   const [showAddModuleModal, setShowAddModuleModal] = useState(false);
+  const [editingModule, setEditingModule] = useState(null);
   const [moduleTitle, setModuleTitle] = useState('');
   const [moduleDesc, setModuleDesc] = useState('');
 
@@ -117,6 +130,88 @@ export const CourseDetailPage = () => {
       setCourse(res.data);
     } catch (err) {
       alert(err?.message || 'Failed to toggle status.');
+    }
+  };
+
+  const handleUpdateCourse = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await courseService.updateCourse(id, {
+        code: course.code,
+        title: editCourseData.title,
+        description: editCourseData.description,
+        credits: Number(editCourseData.credits),
+        semester: editCourseData.semester,
+        status: editCourseData.status,
+      });
+      setCourse(res.data);
+      setShowEditCourseModal(false);
+    } catch (err) {
+      alert(err?.message || 'Failed to update course.');
+    }
+  };
+
+  const handleDeleteCourse = async () => {
+    if (!window.confirm('Are you sure you want to permanently delete this course and its entire syllabus?')) {
+      return;
+    }
+    try {
+      await courseService.deleteCourse(id);
+      navigate('/courses');
+    } catch (err) {
+      alert(err?.message || 'Failed to delete course.');
+    }
+  };
+
+  const handleUpdateModule = async (e) => {
+    e.preventDefault();
+    if (!editingModule) return;
+    try {
+      const res = await courseService.updateModule(id, editingModule.id, {
+        title: editingModule.title,
+        description: editingModule.description,
+        weekNumber: Number(editingModule.weekNumber),
+      });
+      setCourse(res.data);
+      setEditingModule(null);
+    } catch (err) {
+      alert(err?.message || 'Failed to update module.');
+    }
+  };
+
+  const handleDeleteModule = async (moduleId) => {
+    if (!window.confirm('Are you sure you want to delete this weekly module, its slides, and quizzes?')) {
+      return;
+    }
+    try {
+      const res = await courseService.deleteModule(id, moduleId);
+      setCourse(res.data);
+    } catch (err) {
+      alert(err?.message || 'Failed to delete module.');
+    }
+  };
+
+  const handleDeleteMaterial = async (moduleId, materialId) => {
+    if (!window.confirm('Are you sure you want to delete this lecture slide?')) {
+      return;
+    }
+    try {
+      const res = await courseService.deleteMaterial(id, moduleId, materialId);
+      setCourse(res.data);
+    } catch (err) {
+      alert(err?.message || 'Failed to delete lecture slide.');
+    }
+  };
+
+  const handleDeleteQuiz = async (moduleId, quizId) => {
+    if (!window.confirm('Are you sure you want to delete this quiz checkpoint?')) {
+      return;
+    }
+    try {
+      const res = await courseService.deleteQuiz(id, moduleId, quizId);
+      setCourse(res.data);
+    } catch (err) {
+      alert(err?.message || 'Failed to delete quiz.');
     }
   };
 
@@ -250,7 +345,22 @@ export const CourseDetailPage = () => {
         </Link>
 
         {isTeacherOrAdmin && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => {
+                setEditCourseData({
+                  title: course.title,
+                  description: course.description || '',
+                  credits: course.credits || 3,
+                  semester: course.semester || '20261',
+                  status: course.status,
+                });
+                setShowEditCourseModal(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold rounded-lg shadow-2xs transition"
+            >
+              <Edit3 className="w-3.5 h-3.5 text-blue-700" /> Edit Course
+            </button>
             <button
               onClick={handleTogglePublish}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
@@ -266,6 +376,13 @@ export const CourseDetailPage = () => {
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg transition"
             >
               <PlusCircle className="w-3.5 h-3.5" /> Add Week Module
+            </button>
+            <button
+              onClick={handleDeleteCourse}
+              className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition"
+              title="Delete Course"
+            >
+              <Trash2 className="w-4 h-4" />
             </button>
           </div>
         )}
@@ -375,18 +492,39 @@ export const CourseDetailPage = () => {
                 </div>
 
                 {isTeacherOrAdmin && (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => setUploadingModuleId(module.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg shadow-2xs transition"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg shadow-2xs transition"
                     >
-                      <Upload className="w-3.5 h-3.5 text-blue-700" /> + Slide PDF
+                      <Upload className="w-3.5 h-3.5 text-blue-700" /> + Slide
                     </button>
                     <button
                       onClick={() => setQuizModuleId(module.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg shadow-2xs transition"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg shadow-2xs transition"
                     >
                       <HelpCircle className="w-3.5 h-3.5 text-purple-700" /> + Quiz
+                    </button>
+                    <button
+                      onClick={() =>
+                        setEditingModule({
+                          id: module.id,
+                          title: module.title,
+                          description: module.description || '',
+                          weekNumber: module.weekNumber,
+                        })
+                      }
+                      className="p-1.5 text-slate-400 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition"
+                      title="Edit Week / Lesson"
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteModule(module.id)}
+                      className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition"
+                      title="Delete Week / Lesson"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 )}
@@ -453,6 +591,16 @@ export const CourseDetailPage = () => {
                             >
                               Download PDF
                             </a>
+
+                            {isTeacherOrAdmin && (
+                              <button
+                                onClick={() => handleDeleteMaterial(module.id, mat.id)}
+                                className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition"
+                                title="Delete Lecture Slide"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                           </div>
                         </div>
                       );
@@ -510,6 +658,16 @@ export const CourseDetailPage = () => {
                               <PlayCircle className="w-3.5 h-3.5" />
                               {quizRes ? 'Review / Retake' : 'Start Quiz'}
                             </button>
+
+                            {isTeacherOrAdmin && (
+                              <button
+                                onClick={() => handleDeleteQuiz(module.id, quiz.id)}
+                                className="p-1.5 text-purple-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition"
+                                title="Delete Quiz Checkpoint"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                           </div>
                         </div>
                       );
@@ -837,6 +995,182 @@ export const CourseDetailPage = () => {
                   className="px-5 py-2 bg-purple-700 text-white text-xs font-bold rounded-lg shadow-2xs hover:bg-purple-800"
                 >
                   Save Quiz to Module
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Edit Course Modal */}
+      {showEditCourseModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <Edit3 className="w-4 h-4 text-blue-700" /> Edit Course Overview
+            </h3>
+            <form onSubmit={handleUpdateCourse} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Course Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editCourseData.title}
+                  onChange={(e) =>
+                    setEditCourseData({ ...editCourseData, title: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    Credits
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="10"
+                    value={editCourseData.credits}
+                    onChange={(e) =>
+                      setEditCourseData({ ...editCourseData, credits: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    Semester
+                  </label>
+                  <input
+                    type="text"
+                    value={editCourseData.semester}
+                    onChange={(e) =>
+                      setEditCourseData({ ...editCourseData, semester: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Status
+                </label>
+                <select
+                  value={editCourseData.status}
+                  onChange={(e) =>
+                    setEditCourseData({ ...editCourseData, status: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                >
+                  <option value="DRAFT">DRAFT (Hidden from Students)</option>
+                  <option value="PUBLISHED">PUBLISHED (Available in Catalog)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Course Description
+                </label>
+                <textarea
+                  rows="4"
+                  value={editCourseData.description}
+                  onChange={(e) =>
+                    setEditCourseData({ ...editCourseData, description: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setShowEditCourseModal(false)}
+                  className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 bg-blue-700 text-white text-xs font-bold rounded-lg shadow-2xs hover:bg-blue-800"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Module Modal */}
+      {editingModule && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <Edit className="w-4 h-4 text-blue-700" /> Edit Week / Lesson
+            </h3>
+            <form onSubmit={handleUpdateModule} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Week Number
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  value={editingModule.weekNumber}
+                  onChange={(e) =>
+                    setEditingModule({ ...editingModule, weekNumber: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Module Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editingModule.title}
+                  onChange={(e) =>
+                    setEditingModule({ ...editingModule, title: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Description
+                </label>
+                <textarea
+                  rows="3"
+                  value={editingModule.description}
+                  onChange={(e) =>
+                    setEditingModule({ ...editingModule, description: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingModule(null)}
+                  className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 bg-blue-700 text-white text-xs font-bold rounded-lg shadow-2xs hover:bg-blue-800"
+                >
+                  Update Module
                 </button>
               </div>
             </form>

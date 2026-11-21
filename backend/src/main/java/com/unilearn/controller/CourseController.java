@@ -105,6 +105,53 @@ public class CourseController {
         return ResponseEntity.ok(ApiResponse.success("Quiz created successfully", updated));
     }
 
+    // 8b. Teacher: Update weekly module
+    @PutMapping("/teacher/courses/{id}/modules/{moduleId}")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Course>> updateModule(
+            @PathVariable String id,
+            @PathVariable String moduleId,
+            @Valid @RequestBody ModuleRequest request,
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        Course updated = courseService.updateModule(id, moduleId, request, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Module updated successfully", updated));
+    }
+
+    // 8c. Teacher: Delete weekly module
+    @DeleteMapping("/teacher/courses/{id}/modules/{moduleId}")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Course>> deleteModule(
+            @PathVariable String id,
+            @PathVariable String moduleId,
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        Course updated = courseService.deleteModule(id, moduleId, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Module deleted successfully", updated));
+    }
+
+    // 8d. Teacher: Delete material
+    @DeleteMapping("/teacher/courses/{id}/modules/{moduleId}/materials/{materialId}")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Course>> deleteMaterial(
+            @PathVariable String id,
+            @PathVariable String moduleId,
+            @PathVariable String materialId,
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        Course updated = courseService.deleteMaterial(id, moduleId, materialId, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Material deleted successfully", updated));
+    }
+
+    // 8e. Teacher: Delete quiz
+    @DeleteMapping("/teacher/courses/{id}/modules/{moduleId}/quizzes/{quizId}")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Course>> deleteQuiz(
+            @PathVariable String id,
+            @PathVariable String moduleId,
+            @PathVariable String quizId,
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        Course updated = courseService.deleteQuiz(id, moduleId, quizId, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Quiz deleted successfully", updated));
+    }
+
     // 9. Teacher: Toggle Draft / Published status
     @PutMapping("/teacher/courses/{id}/publish")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
