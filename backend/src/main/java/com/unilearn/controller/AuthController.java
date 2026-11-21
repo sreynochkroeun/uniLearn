@@ -65,6 +65,7 @@ public class AuthController {
                 .name(userDetails.getName())
                 .email(userDetails.getUsername())
                 .role(userDetails.getRole())
+                .avatarUrl(userDetails.getAvatarUrl())
                 .build();
 
         return ResponseEntity.ok(ApiResponse.success("Login successful", response));
@@ -101,6 +102,7 @@ public class AuthController {
                 .name(user.getName())
                 .email(user.getEmail())
                 .role(user.getRole())
+                .avatarUrl(user.getAvatarUrl())
                 .build();
 
         return ResponseEntity.ok(ApiResponse.success("Account registered successfully", response));

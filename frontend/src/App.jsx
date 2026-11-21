@@ -9,6 +9,7 @@ import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { AuthPage } from './pages/auth/AuthPage';
 import { CourseCatalogPage } from './pages/common/CourseCatalogPage';
 import { CourseDetailPage } from './pages/common/CourseDetailPage';
+import { ProfilePage } from './pages/common/ProfilePage';
 import { NotFoundPage } from './pages/common/NotFoundPage';
 
 // Dashboards & Courses
@@ -99,6 +100,16 @@ function App() {
                 element={
                   <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
                     <AdminUsersPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              {/* User Profile */}
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_ADMIN']}>
+                    <ProfilePage />
                   </ProtectedRoute>
                 }
               />

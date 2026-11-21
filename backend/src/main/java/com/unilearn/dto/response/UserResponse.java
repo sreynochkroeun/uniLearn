@@ -19,6 +19,7 @@ public class UserResponse {
     private String email;
     private Role role;
     private boolean active;
+    private String avatarUrl;
     private LocalDateTime createdAt;
 
     public static UserResponse fromUser(User user) {
@@ -28,6 +29,7 @@ public class UserResponse {
                 .email(user.getEmail())
                 .role(user.getRole())
                 .active(user.isActive())
+                .avatarUrl(user.getAvatarUrl())
                 .createdAt(user.getCreatedAt())
                 .build();
     }

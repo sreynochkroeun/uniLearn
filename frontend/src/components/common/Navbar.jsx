@@ -124,20 +124,37 @@ export const Navbar = ({ onToggleSidebar }) => {
                 </Link>
 
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-900 flex items-center justify-center font-bold text-xs border border-blue-200">
-                    {user?.name?.charAt(0).toUpperCase() || 'U'}
-                  </div>
-                  <div className="hidden md:block text-left text-xs">
-                    <div className="font-semibold text-slate-800 leading-tight">{user?.name}</div>
-                    <span className="text-[10px] text-slate-500">
-                      {getUserRoleLabel()}
-                    </span>
-                  </div>
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-2 hover:opacity-85 transition group"
+                    title="My Profile & Settings"
+                  >
+                    {user?.avatarUrl ? (
+                      <img
+                        src={`http://localhost:8080${user.avatarUrl}`}
+                        alt={user?.name}
+                        className="w-7 h-7 rounded-full object-cover border border-blue-300 shadow-2xs"
+                      />
+                    ) : (
+                      <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-900 flex items-center justify-center font-bold text-xs border border-blue-200 group-hover:bg-blue-200 transition">
+                        {user?.name?.charAt(0).toUpperCase() || 'U'}
+                      </div>
+                    )}
+                    <div className="hidden md:block text-left text-xs">
+                      <div className="font-semibold text-slate-800 group-hover:text-blue-800 transition leading-tight">
+                        {user?.name}
+                      </div>
+                      <span className="text-[10px] text-slate-500">
+                        {getUserRoleLabel()}
+                      </span>
+                    </div>
+                  </Link>
 
                   <button
                     onClick={handleLogout}
                     title={t.signOut}
                     className="p-1.5 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded transition ml-1"
+                    type="button"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                   </button>

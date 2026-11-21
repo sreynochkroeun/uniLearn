@@ -33,6 +33,9 @@ public class UserDetailsImpl implements UserDetails {
     @Getter
     private Role role;
 
+    @Getter
+    private String avatarUrl;
+
     private boolean active;
 
     private Collection<? extends GrantedAuthority> authorities;
@@ -48,6 +51,7 @@ public class UserDetailsImpl implements UserDetails {
                 user.getEmail(),
                 user.getPassword(),
                 user.getRole(),
+                user.getAvatarUrl(),
                 user.isActive(),
                 authorities
         );

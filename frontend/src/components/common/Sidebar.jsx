@@ -8,7 +8,8 @@ import {
   FileCheck2,
   Users,
   LayoutDashboard,
-  PlusCircle
+  PlusCircle,
+  User
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -23,6 +24,7 @@ export const Sidebar = ({ collapsed = false }) => {
         { to: '/admin', label: t.sidebarSystemOverview, icon: LayoutDashboard },
         { to: '/admin/users', label: t.sidebarAccountDirectory, icon: Users },
         { to: '/courses', label: t.sidebarCurriculumCourses, icon: BookOpen },
+        { to: '/profile', label: 'My Profile', icon: User },
       ];
     }
     if (user?.role === 'ROLE_TEACHER') {
@@ -30,6 +32,7 @@ export const Sidebar = ({ collapsed = false }) => {
         { to: '/teacher', label: t.sidebarAssignedCourses, icon: BookOpen },
         { to: '/teacher/courses/new', label: t.sidebarCreateCourse, icon: PlusCircle },
         { to: '/courses', label: t.sidebarCourseDirectory, icon: BookOpen },
+        { to: '/profile', label: 'My Profile', icon: User },
       ];
     }
     // Default to Student
@@ -38,6 +41,7 @@ export const Sidebar = ({ collapsed = false }) => {
       { to: '/courses', label: t.sidebarCourseDirectory, icon: BookOpen },
       { to: '/grades', label: t.sidebarGrades, icon: Award },
       { to: '/ai-assistant', label: t.sidebarAiTutor, icon: Sparkles, badge: 'AI' },
+      { to: '/profile', label: 'My Profile', icon: User },
     ];
   };
 

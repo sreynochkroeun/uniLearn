@@ -24,9 +24,24 @@ public class FileStorageService {
         try {
             Files.createDirectories(this.rootLocation.resolve("materials"));
             Files.createDirectories(this.rootLocation.resolve("submissions"));
+            Files.createDirectories(this.rootLocation.resolve("avatars"));
         } catch (IOException e) {
             throw new AppException("Could not initialize upload folders: " + e.getMessage());
         }
+    }
+
+    public String saveAvatar(MultipartFile file) {
+        String originalFilename = file.getOriginalFilename();
+        String ext = getFileExtension(originalFilename);
+        if (!ext.matches("^(jpg|jpeg|png|webp|gif)$")) {
+            throw new AppException("Invalid image file format. Supported: .jpg, .jpeg, .png, .webp, .gif");
+        }
+        return storeFile(file, "avatars");
+    }
+
+    private String getFileExtension(String filename) {
+        if (filename == null || !filename.contains(".")) return "";
+        return filename.substring(filename.lastIndexOf(".") + 1).toLowerCase();
     }
 
     public String saveMaterial(MultipartFile file) {

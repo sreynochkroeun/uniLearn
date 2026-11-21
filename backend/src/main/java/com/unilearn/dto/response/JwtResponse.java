@@ -18,4 +18,5 @@ public class JwtResponse {
     private String name;
     private String email;
     private Role role;
+    private String avatarUrl;
 }
