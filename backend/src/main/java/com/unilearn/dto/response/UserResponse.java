@@ -20,6 +20,7 @@ public class UserResponse {
     private Role role;
     private boolean active;
     private String avatarUrl;
+    private String institutionalId;
     private LocalDateTime createdAt;
 
     public static UserResponse fromUser(User user) {
@@ -30,6 +31,7 @@ public class UserResponse {
                 .role(user.getRole())
                 .active(user.isActive())
                 .avatarUrl(user.getAvatarUrl())
+                .institutionalId(user.getInstitutionalId())
                 .createdAt(user.getCreatedAt())
                 .build();
     }

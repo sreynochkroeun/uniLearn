@@ -75,6 +75,19 @@ export const courseService = {
     return axiosClient.delete(`/api/teacher/courses/${courseId}`);
   },
 
+  // Course Teaching Team
+  getAvailableFaculty: () => {
+    return axiosClient.get('/api/teacher/courses/faculty');
+  },
+
+  addInstructor: (courseId, instructorId) => {
+    return axiosClient.post(`/api/teacher/courses/${courseId}/instructors`, { instructorId });
+  },
+
+  removeInstructor: (courseId, instructorId) => {
+    return axiosClient.delete(`/api/teacher/courses/${courseId}/instructors/${instructorId}`);
+  },
+
   // Student Enrollment & Learning
   enrollInCourse: (courseId) => {
     return axiosClient.post(`/api/student/courses/${courseId}/enroll`);

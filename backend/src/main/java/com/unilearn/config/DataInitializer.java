@@ -260,5 +260,44 @@ public class DataInitializer implements CommandLineRunner {
                 logger.info("Synchronized course {} with updated instructor name: {}", c.getCode(), c.getTeacherName());
             }
         }
+
+        // 4. Ensure all existing users have institutional IDs
+        int studentSeq = 1;
+        int teacherSeq = 1;
+        int adminSeq = 1;
+        List<User> allUsers = userRepository.findAll();
+        for (User u : allUsers) {
+            boolean userChanged = false;
+            if (u.getInstitutionalId() == null || u.getInstitutionalId().isBlank()) {
+                if (u.getRole() == Role.ROLE_STUDENT) {
+                    u.setInstitutionalId(String.format("2026%04d", studentSeq++));
+                } else if (u.getRole() == Role.ROLE_TEACHER) {
+                    u.setInstitutionalId(String.format("GV%04d", 1000 + teacherSeq++));
+                } else {
+                    u.setInstitutionalId(String.format("ADM%03d", adminSeq++));
+                }
+                userChanged = true;
+            }
+            if (userChanged) {
+                userRepository.save(u);
+                logger.info("Assigned institutional ID {} to user {}", u.getInstitutionalId(), u.getEmail());
+            }
+        }
+
+        // 5. Ensure all existing courses have teacherIds list initialized
+        for (Course c : allCourses) {
+            boolean courseChanged = false;
+            if (c.getTeacherIds() == null || c.getTeacherIds().isEmpty()) {
+                if (c.getTeacherId() != null) {
+                    c.setTeacherIds(new ArrayList<>(List.of(c.getTeacherId())));
+                    c.setTeacherNames(new ArrayList<>(List.of(c.getTeacherName() != null ? c.getTeacherName() : "Faculty Member")));
+                    c.setTeacherEmails(new ArrayList<>(List.of(c.getTeacherEmail() != null ? c.getTeacherEmail() : "")));
+                    courseChanged = true;
+                }
+            }
+            if (courseChanged) {
+                courseRepository.save(c);
+            }
+        }
     }
 }

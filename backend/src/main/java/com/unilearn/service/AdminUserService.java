@@ -33,6 +33,9 @@ public class AdminUserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private InstitutionalIdService institutionalIdService;
+
     public List<UserResponse> getAllUsers(String search, Role role) {
         List<User> users = userRepository.findAll();
 
@@ -55,11 +58,14 @@ public class AdminUserService {
             throw new AppException("An account with email '" + cleanEmail + "' already exists.");
         }
 
+        String assignedId = institutionalIdService.generateNextId(request.getRole());
+
         User newUser = User.builder()
                 .name(request.getName().trim())
                 .email(cleanEmail)
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(request.getRole())
+                .institutionalId(assignedId)
                 .active(true)
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())

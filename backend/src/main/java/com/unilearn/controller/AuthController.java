@@ -38,6 +38,9 @@ public class AuthController {
     @Autowired
     private JwtUtils jwtUtils;
 
+    @Autowired
+    private com.unilearn.service.InstitutionalIdService institutionalIdService;
+
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<JwtResponse>> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
         Authentication authentication = authenticationManager.authenticate(
@@ -66,6 +69,7 @@ public class AuthController {
                 .email(userDetails.getUsername())
                 .role(userDetails.getRole())
                 .avatarUrl(userDetails.getAvatarUrl())
+                .institutionalId(userDetails.getInstitutionalId())
                 .build();
 
         return ResponseEntity.ok(ApiResponse.success("Login successful", response));
@@ -80,6 +84,7 @@ public class AuthController {
         // Option 1: Public registration is strictly for Students
         // Teachers and Admins must be provisioned by an Administrator
         Role assignedRole = Role.ROLE_STUDENT;
+        String studentId = institutionalIdService.generateNextId(assignedRole);
 
         // Create new user account
         User user = User.builder()
@@ -87,6 +92,7 @@ public class AuthController {
                 .email(signUpRequest.getEmail())
                 .password(encoder.encode(signUpRequest.getPassword()))
                 .role(assignedRole)
+                .institutionalId(studentId)
                 .active(true)
                 .build();
 
@@ -103,6 +109,7 @@ public class AuthController {
                 .email(user.getEmail())
                 .role(user.getRole())
                 .avatarUrl(user.getAvatarUrl())
+                .institutionalId(user.getInstitutionalId())
                 .build();
 
         return ResponseEntity.ok(ApiResponse.success("Account registered successfully", response));

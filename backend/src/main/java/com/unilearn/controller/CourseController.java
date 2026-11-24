@@ -171,4 +171,38 @@ public class CourseController {
         courseService.deleteCourse(id, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Course deleted successfully", id));
     }
+
+    // 11. Teacher: Get available faculty members
+    @GetMapping("/teacher/courses/faculty")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<List<com.unilearn.dto.response.UserResponse>>> getAvailableFaculty() {
+        List<com.unilearn.dto.response.UserResponse> faculty = courseService.getAvailableFaculty();
+        return ResponseEntity.ok(ApiResponse.success(faculty));
+    }
+
+    // 12. Teacher: Add instructor to course
+    @PostMapping("/teacher/courses/{id}/instructors")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Course>> addInstructor(
+            @PathVariable String id,
+            @RequestBody java.util.Map<String, String> body,
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        String instructorId = body.get("instructorId");
+        if (instructorId == null || instructorId.isBlank()) {
+            throw new com.unilearn.exception.AppException("Instructor ID is required.");
+        }
+        Course updated = courseService.addInstructor(id, instructorId, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Instructor added to course successfully", updated));
+    }
+
+    // 13. Teacher: Remove instructor from course
+    @DeleteMapping("/teacher/courses/{id}/instructors/{instructorId}")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Course>> removeInstructor(
+            @PathVariable String id,
+            @PathVariable String instructorId,
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        Course updated = courseService.removeInstructor(id, instructorId, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Instructor removed from course successfully", updated));
+    }
 }

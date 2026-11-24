@@ -44,6 +44,15 @@ public class Course {
     private String teacherEmail;
 
     @Builder.Default
+    private List<String> teacherIds = new ArrayList<>();
+
+    @Builder.Default
+    private List<String> teacherNames = new ArrayList<>();
+
+    @Builder.Default
+    private List<String> teacherEmails = new ArrayList<>();
+
+    @Builder.Default
     private CourseStatus status = CourseStatus.DRAFT;
 
     @Builder.Default

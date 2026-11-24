@@ -31,6 +31,9 @@ public class User {
 
     private Role role;
 
+    @Indexed
+    private String institutionalId;
+
     @Builder.Default
     private boolean active = true;
 

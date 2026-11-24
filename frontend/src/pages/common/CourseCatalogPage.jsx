@@ -143,8 +143,15 @@ export const CourseCatalogPage = () => {
                   {/* Teacher & Modules summary */}
                   <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                     <div className="flex items-center gap-1.5 font-medium">
-                      <User className="w-3.5 h-3.5 text-slate-400" />
-                      {course.teacherName || 'Faculty Member'}
+                      <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span
+                        className="truncate max-w-[170px]"
+                        title={course.teacherNames?.join(', ') || course.teacherName}
+                      >
+                        {course.teacherNames && course.teacherNames.length > 0
+                          ? course.teacherNames.join(', ')
+                          : course.teacherName || 'Faculty Member'}
+                      </span>
                     </div>
                     <div className="flex items-center gap-1">
                       <BookOpen className="w-3.5 h-3.5 text-slate-400" />

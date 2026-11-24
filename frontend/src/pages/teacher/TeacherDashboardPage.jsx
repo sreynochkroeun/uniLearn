@@ -176,7 +176,14 @@ export const TeacherDashboardPage = () => {
                   </div>
 
                   <h3 className="text-base font-bold text-slate-900">{course.title}</h3>
-                  <div className="text-xs text-slate-500 flex items-center gap-4">
+                  <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <span className="flex items-center gap-1 text-slate-600 font-medium">
+                      <Users className="w-3.5 h-3.5 text-blue-600" />
+                      {course.teacherNames?.length > 1
+                        ? `Instructors: ${course.teacherNames.join(', ')}`
+                        : `Instructor: ${course.teacherNames?.[0] || course.teacherName || 'Faculty'}`}
+                    </span>
+                    <span>•</span>
                     <span>{course.modules?.length || 0} {t.catalogModules}</span>
                     <span>•</span>
                     <span>{course.enrolledCount || 0} {t.teacherEnrolledStudents}</span>

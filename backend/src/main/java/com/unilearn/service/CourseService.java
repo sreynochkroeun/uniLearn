@@ -34,6 +34,13 @@ public class CourseService {
             throw new AppException("A course with code '" + request.getCode() + "' already exists.");
         }
 
+        List<String> teacherIds = new ArrayList<>();
+        teacherIds.add(currentUser.getId());
+        List<String> teacherNames = new ArrayList<>();
+        teacherNames.add(currentUser.getName());
+        List<String> teacherEmails = new ArrayList<>();
+        teacherEmails.add(currentUser.getEmail());
+
         Course course = Course.builder()
                 .code(request.getCode().trim().toUpperCase())
                 .title(request.getTitle().trim())
@@ -43,6 +50,9 @@ public class CourseService {
                 .teacherId(currentUser.getId())
                 .teacherName(currentUser.getName())
                 .teacherEmail(currentUser.getEmail())
+                .teacherIds(teacherIds)
+                .teacherNames(teacherNames)
+                .teacherEmails(teacherEmails)
                 .status(request.getStatus() != null ? request.getStatus() : CourseStatus.DRAFT)
                 .modules(new ArrayList<>())
                 .enrolledCount(0)
@@ -91,11 +101,31 @@ public class CourseService {
 
     private void enrichWithLatestTeacherNames(List<Course> courses) {
         for (Course c : courses) {
-            if (c.getTeacherId() != null) {
-                userRepository.findById(c.getTeacherId()).ifPresent(u -> {
-                    c.setTeacherName(u.getName());
-                    c.setTeacherEmail(u.getEmail());
-                });
+            if (c.getTeacherIds() == null || c.getTeacherIds().isEmpty()) {
+                if (c.getTeacherId() != null) {
+                    c.setTeacherIds(new ArrayList<>(java.util.List.of(c.getTeacherId())));
+                    c.setTeacherNames(new ArrayList<>(java.util.List.of(c.getTeacherName() != null ? c.getTeacherName() : "Faculty Member")));
+                    c.setTeacherEmails(new ArrayList<>(java.util.List.of(c.getTeacherEmail() != null ? c.getTeacherEmail() : "")));
+                }
+            }
+            if (c.getTeacherIds() != null && !c.getTeacherIds().isEmpty()) {
+                List<String> freshNames = new ArrayList<>();
+                List<String> freshEmails = new ArrayList<>();
+                for (String tId : c.getTeacherIds()) {
+                    userRepository.findById(tId).ifPresentOrElse(
+                            u -> {
+                                freshNames.add(u.getName());
+                                freshEmails.add(u.getEmail());
+                            },
+                            () -> {
+                                freshNames.add("Faculty Member");
+                                freshEmails.add("");
+                            }
+                    );
+                }
+                c.setTeacherNames(freshNames);
+                c.setTeacherEmails(freshEmails);
+                c.setTeacherName(String.join(", ", freshNames));
             }
         }
     }
@@ -104,9 +134,13 @@ public class CourseService {
         boolean isAdmin = currentUser.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
         if (isAdmin) {
-            return courseRepository.findAll();
+            List<Course> all = courseRepository.findAll();
+            enrichWithLatestTeacherNames(all);
+            return all;
         }
-        return courseRepository.findByTeacherId(currentUser.getId());
+        List<Course> courses = courseRepository.findByAssignedTeacher(currentUser.getId());
+        enrichWithLatestTeacherNames(courses);
+        return courses;
     }
 
     public Course addModule(String courseId, ModuleRequest request, UserDetailsImpl currentUser) {
@@ -274,10 +308,89 @@ public class CourseService {
         courseRepository.delete(course);
     }
 
+    public Course addInstructor(String courseId, String instructorId, UserDetailsImpl currentUser) {
+        Course course = getCourseById(courseId);
+        validateTeacherOrAdminAccess(course, currentUser);
+
+        User instructor = userRepository.findById(instructorId)
+                .orElseThrow(() -> new AppException("Instructor not found with id: " + instructorId));
+
+        if (instructor.getRole() != Role.ROLE_TEACHER && instructor.getRole() != Role.ROLE_ADMIN) {
+            throw new AppException("Only faculty members or administrators can be assigned as course instructors.");
+        }
+
+        if (course.getTeacherIds() == null) {
+            course.setTeacherIds(new ArrayList<>());
+        }
+        if (course.getTeacherNames() == null) {
+            course.setTeacherNames(new ArrayList<>());
+        }
+        if (course.getTeacherEmails() == null) {
+            course.setTeacherEmails(new ArrayList<>());
+        }
+
+        // Ensure current primary teacher is in list
+        if (course.getTeacherId() != null && !course.getTeacherIds().contains(course.getTeacherId())) {
+            course.getTeacherIds().add(0, course.getTeacherId());
+            course.getTeacherNames().add(0, course.getTeacherName());
+            course.getTeacherEmails().add(0, course.getTeacherEmail());
+        }
+
+        if (!course.getTeacherIds().contains(instructorId)) {
+            course.getTeacherIds().add(instructorId);
+            course.getTeacherNames().add(instructor.getName());
+            course.getTeacherEmails().add(instructor.getEmail());
+        }
+
+        course.setTeacherName(String.join(", ", course.getTeacherNames()));
+        course.setUpdatedAt(LocalDateTime.now());
+        return courseRepository.save(course);
+    }
+
+    public Course removeInstructor(String courseId, String instructorId, UserDetailsImpl currentUser) {
+        Course course = getCourseById(courseId);
+        validateTeacherOrAdminAccess(course, currentUser);
+
+        if (course.getTeacherIds() == null || course.getTeacherIds().size() <= 1) {
+            throw new AppException("A course must have at least one assigned instructor.");
+        }
+
+        int idx = course.getTeacherIds().indexOf(instructorId);
+        if (idx != -1) {
+            course.getTeacherIds().remove(idx);
+            if (course.getTeacherNames() != null && course.getTeacherNames().size() > idx) {
+                course.getTeacherNames().remove(idx);
+            }
+            if (course.getTeacherEmails() != null && course.getTeacherEmails().size() > idx) {
+                course.getTeacherEmails().remove(idx);
+            }
+        }
+
+        if (instructorId.equals(course.getTeacherId()) && !course.getTeacherIds().isEmpty()) {
+            course.setTeacherId(course.getTeacherIds().get(0));
+            if (course.getTeacherEmails() != null && !course.getTeacherEmails().isEmpty()) {
+                course.setTeacherEmail(course.getTeacherEmails().get(0));
+            }
+        }
+
+        course.setTeacherName(String.join(", ", course.getTeacherNames()));
+        course.setUpdatedAt(LocalDateTime.now());
+        return courseRepository.save(course);
+    }
+
+    public List<com.unilearn.dto.response.UserResponse> getAvailableFaculty() {
+        return userRepository.findByRole(Role.ROLE_TEACHER).stream()
+                .filter(User::isActive)
+                .map(com.unilearn.dto.response.UserResponse::fromUser)
+                .toList();
+    }
+
     private void validateTeacherOrAdminAccess(Course course, UserDetailsImpl currentUser) {
         boolean isAdmin = currentUser.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        if (!isAdmin && !course.getTeacherId().equals(currentUser.getId())) {
+        boolean isAssigned = (course.getTeacherId() != null && course.getTeacherId().equals(currentUser.getId()))
+                || (course.getTeacherIds() != null && course.getTeacherIds().contains(currentUser.getId()));
+        if (!isAdmin && !isAssigned) {
             throw new AppException("Access denied: You are not authorized to modify this course.");
         }
     }

@@ -20,7 +20,10 @@ import {
   Square,
   Edit,
   Edit3,
-  Trash2
+  Trash2,
+  Users,
+  UserPlus,
+  UserMinus
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { courseService } from '../../api/courseService';
@@ -77,9 +80,71 @@ export const CourseDetailPage = () => {
     },
   ]);
 
+  // Teacher Teaching Team Modal
+  const [showInstructorsModal, setShowInstructorsModal] = useState(false);
+  const [availableFaculty, setAvailableFaculty] = useState([]);
+  const [selectedFacultyId, setSelectedFacultyId] = useState('');
+  const [instructorLoading, setInstructorLoading] = useState(false);
+  const [instructorError, setInstructorError] = useState('');
+
   const isTeacherOrAdmin =
     user?.role === 'ROLE_ADMIN' ||
-    (user?.role === 'ROLE_TEACHER' && course?.teacherId === user?.id);
+    (user?.role === 'ROLE_TEACHER' &&
+      (course?.teacherId === user?.id || course?.teacherIds?.includes(user?.id)));
+
+  const openInstructorsModal = async () => {
+    setShowInstructorsModal(true);
+    setInstructorError('');
+    try {
+      const res = await courseService.getAvailableFaculty();
+      const faculty = res.data || [];
+      setAvailableFaculty(faculty);
+      const currentIds = course?.teacherIds || (course?.teacherId ? [course.teacherId] : []);
+      const eligible = faculty.filter((f) => !currentIds.includes(f.id));
+      if (eligible.length > 0) {
+        setSelectedFacultyId(eligible[0].id);
+      } else {
+        setSelectedFacultyId('');
+      }
+    } catch (err) {
+      console.error('Failed to load faculty list:', err);
+    }
+  };
+
+  const handleAddInstructor = async (e) => {
+    e.preventDefault();
+    if (!selectedFacultyId) return;
+    setInstructorLoading(true);
+    setInstructorError('');
+    try {
+      const res = await courseService.addInstructor(id, selectedFacultyId);
+      setCourse(res.data);
+      const currentIds = res.data.teacherIds || [];
+      const eligible = availableFaculty.filter((f) => !currentIds.includes(f.id));
+      setSelectedFacultyId(eligible.length > 0 ? eligible[0].id : '');
+    } catch (err) {
+      setInstructorError(err?.message || 'Failed to add instructor.');
+    } finally {
+      setInstructorLoading(false);
+    }
+  };
+
+  const handleRemoveInstructor = async (instructorId) => {
+    if (!window.confirm('Remove this instructor from the course teaching team?')) return;
+    setInstructorLoading(true);
+    setInstructorError('');
+    try {
+      const res = await courseService.removeInstructor(id, instructorId);
+      setCourse(res.data);
+      const currentIds = res.data.teacherIds || [];
+      const eligible = availableFaculty.filter((f) => !currentIds.includes(f.id));
+      setSelectedFacultyId(eligible.length > 0 ? eligible[0].id : '');
+    } catch (err) {
+      setInstructorError(err?.message || 'Failed to remove instructor.');
+    } finally {
+      setInstructorLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchCourseData();
@@ -348,6 +413,14 @@ export const CourseDetailPage = () => {
         {isTeacherOrAdmin && (
           <div className="flex flex-wrap items-center gap-2">
             <button
+              onClick={openInstructorsModal}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold rounded-lg shadow-2xs transition"
+              title="Manage Course Teaching Team"
+            >
+              <Users className="w-3.5 h-3.5 text-blue-700" />
+              Teaching Team ({course.teacherNames?.length || 1})
+            </button>
+            <button
               onClick={() => {
                 setEditCourseData({
                   title: course.title,
@@ -423,11 +496,22 @@ export const CourseDetailPage = () => {
         <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-full bg-blue-50 text-blue-800 flex items-center justify-center font-bold text-sm border border-blue-200">
-              {course.teacherName?.charAt(0) || 'T'}
+              <Users className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-slate-800">{course.teacherName}</div>
-              <div className="text-[11px] text-slate-500">Instructor • {course.teacherEmail}</div>
+              <div className="text-xs font-bold text-slate-800">
+                {course.teacherNames?.length > 0
+                  ? course.teacherNames.join(' • ')
+                  : course.teacherName || 'Faculty Instructors'}
+              </div>
+              <div className="text-[11px] text-slate-500">
+                Teaching Team ({course.teacherNames?.length || 1})
+                {course.teacherEmails?.length
+                  ? ` • ${course.teacherEmails.join(', ')}`
+                  : course.teacherEmail
+                  ? ` • ${course.teacherEmail}`
+                  : ''}
+              </div>
             </div>
           </div>
 
@@ -1184,6 +1268,148 @@ export const CourseDetailPage = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Manage Instructors / Teaching Team Modal */}
+      {showInstructorsModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
+                  <Users className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Course Teaching Team</h3>
+                  <p className="text-[11px] text-slate-500">
+                    All instructors have full egalitarian rights to manage this course.
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowInstructorsModal(false)}
+                className="text-slate-400 hover:text-slate-600 text-lg leading-none p-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            {instructorError && (
+              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{instructorError}</span>
+              </div>
+            )}
+
+            {/* Current Instructors List */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Assigned Instructors ({course.teacherNames?.length || 1})
+              </label>
+              <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+                {(course.teacherIds?.length ? course.teacherIds : [course.teacherId]).map(
+                  (tId, idx) => {
+                    const tName =
+                      course.teacherNames?.[idx] || course.teacherName || 'Instructor';
+                    const tEmail = course.teacherEmails?.[idx] || course.teacherEmail;
+                    const canRemove = (course.teacherIds?.length || 1) > 1;
+
+                    return (
+                      <div
+                        key={tId || idx}
+                        className="p-3 bg-white flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-800 font-bold text-xs flex items-center justify-center shrink-0">
+                            {tName.charAt(0)}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-slate-800 truncate">{tName}</p>
+                            <p className="text-[11px] text-slate-500 truncate">{tEmail}</p>
+                          </div>
+                        </div>
+
+                        <div>
+                          {canRemove ? (
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveInstructor(tId)}
+                              disabled={instructorLoading}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition disabled:opacity-50"
+                              title="Remove from teaching team"
+                            >
+                              <Trash2 className="w-3 h-3" /> Remove
+                            </button>
+                          ) : (
+                            <span className="px-2 py-0.5 text-[10px] font-bold bg-slate-100 text-slate-500 rounded">
+                              Sole Instructor
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
+                )}
+              </div>
+            </div>
+
+            {/* Add Instructor Section */}
+            <form onSubmit={handleAddInstructor} className="space-y-3 pt-3 border-t border-slate-100">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Add Faculty Member
+              </label>
+
+              {(() => {
+                const currentIds = course.teacherIds || (course.teacherId ? [course.teacherId] : []);
+                const eligibleFaculty = availableFaculty.filter((f) => !currentIds.includes(f.id));
+
+                if (eligibleFaculty.length === 0) {
+                  return (
+                    <p className="text-xs text-slate-500 italic">
+                      All available faculty members are already assigned to this course.
+                    </p>
+                  );
+                }
+
+                return (
+                  <div className="flex gap-2">
+                    <select
+                      value={selectedFacultyId}
+                      onChange={(e) => setSelectedFacultyId(e.target.value)}
+                      className="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700 bg-white"
+                      disabled={instructorLoading}
+                    >
+                      {eligibleFaculty.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.institutionalId ? `[${f.institutionalId}] ` : ''}
+                          {f.name} ({f.email})
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="submit"
+                      disabled={instructorLoading || !selectedFacultyId}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition disabled:opacity-50 shrink-0"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" />
+                      {instructorLoading ? 'Adding...' : 'Add to Team'}
+                    </button>
+                  </div>
+                );
+              })()}
+            </form>
+
+            <div className="pt-2 border-t border-slate-100 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowInstructorsModal(false)}
+                className="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

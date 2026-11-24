@@ -283,6 +283,7 @@ export const AdminUsersPage = () => {
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold text-[11px]">
                 <tr>
                   <th className="px-5 py-3.5">{t.adminColUser}</th>
+                  <th className="px-4 py-3.5">ID (MSSV/GV)</th>
                   <th className="px-4 py-3.5">{t.adminColEmail}</th>
                   <th className="px-4 py-3.5">{t.adminColRole}</th>
                   <th className="px-4 py-3.5">{t.adminColStatus}</th>
@@ -310,6 +311,12 @@ export const AdminUsersPage = () => {
                             )}
                           </div>
                         </div>
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        <span className="font-mono text-[11px] font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                          {u.institutionalId || 'N/A'}
+                        </span>
                       </td>
 
                       <td className="px-4 py-3.5 font-medium text-slate-600">{u.email}</td>
