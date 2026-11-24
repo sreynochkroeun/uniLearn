@@ -10,13 +10,27 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
-    if (token && savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch (e) {
-        localStorage.removeItem('user');
-        localStorage.removeItem('token');
+    if (token) {
+      if (savedUser) {
+        try {
+          setUser(JSON.parse(savedUser));
+        } catch (e) {
+          localStorage.removeItem('user');
+        }
       }
+      // Automatically refresh user profile in background to sync latest institutionalId, avatar, etc.
+      axiosClient
+        .get('/api/user/profile')
+        .then((res) => {
+          if (res && res.data) {
+            setUser((prev) => {
+              const merged = { ...prev, ...res.data };
+              localStorage.setItem('user', JSON.stringify(merged));
+              return merged;
+            });
+          }
+        })
+        .catch(() => {});
     }
     setLoading(false);
   }, [token]);

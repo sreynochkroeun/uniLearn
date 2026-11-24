@@ -144,9 +144,14 @@ export const Navbar = ({ onToggleSidebar }) => {
                       <div className="font-semibold text-slate-800 group-hover:text-blue-800 transition leading-tight">
                         {user?.name}
                       </div>
-                      <span className="text-[10px] text-slate-500">
-                        {getUserRoleLabel()}
-                      </span>
+                      <div className="text-[10px] text-slate-500 flex items-center gap-1.5">
+                        <span>{getUserRoleLabel()}</span>
+                        {user?.institutionalId && (
+                          <span className="font-mono text-[10px] font-bold text-blue-700 bg-blue-50 px-1 py-0.2 rounded border border-blue-200">
+                            {user.institutionalId}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </Link>
 

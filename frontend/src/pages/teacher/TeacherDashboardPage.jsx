@@ -81,9 +81,21 @@ export const TeacherDashboardPage = () => {
             <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-800">
               {t.roleInstructor}
             </span>
+            {user?.institutionalId && (
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-blue-50 text-blue-700 border border-blue-200">
+                Mã GV: {user.institutionalId}
+              </span>
+            )}
             <span className="text-xs text-slate-500">• {t.termLabel}</span>
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">{t.welcomeUser}: {user?.name}</h1>
+          <h1 className="text-2xl font-bold text-slate-900">
+            {t.welcomeUser}: {user?.name}
+            {user?.institutionalId && (
+              <span className="ml-2 font-mono text-base font-semibold text-slate-500">
+                ({user.institutionalId})
+              </span>
+            )}
+          </h1>
         </div>
 
         <Link
@@ -180,8 +192,12 @@ export const TeacherDashboardPage = () => {
                     <span className="flex items-center gap-1 text-slate-600 font-medium">
                       <Users className="w-3.5 h-3.5 text-blue-600" />
                       {course.teacherNames?.length > 1
-                        ? `Instructors: ${course.teacherNames.join(', ')}`
-                        : `Instructor: ${course.teacherNames?.[0] || course.teacherName || 'Faculty'}`}
+                        ? `Instructors: ${course.teacherNames
+                            .map((name, i) => `${name}${course.teacherInstitutionalIds?.[i] ? ` [${course.teacherInstitutionalIds[i]}]` : ''}`)
+                            .join(', ')}`
+                        : `Instructor: ${course.teacherNames?.[0] || course.teacherName || 'Faculty'}${
+                            course.teacherInstitutionalIds?.[0] ? ` [${course.teacherInstitutionalIds[0]}]` : ''
+                          }`}
                     </span>
                     <span>•</span>
                     <span>{course.modules?.length || 0} {t.catalogModules}</span>

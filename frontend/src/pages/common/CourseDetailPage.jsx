@@ -501,8 +501,10 @@ export const CourseDetailPage = () => {
             <div>
               <div className="text-xs font-bold text-slate-800">
                 {course.teacherNames?.length > 0
-                  ? course.teacherNames.join(' • ')
-                  : course.teacherName || 'Faculty Instructors'}
+                  ? course.teacherNames
+                      .map((name, i) => `${name}${course.teacherInstitutionalIds?.[i] ? ` [${course.teacherInstitutionalIds[i]}]` : ''}`)
+                      .join(' • ')
+                  : `${course.teacherName || 'Faculty Instructors'}${course.teacherInstitutionalIds?.[0] ? ` [${course.teacherInstitutionalIds[0]}]` : ''}`}
               </div>
               <div className="text-[11px] text-slate-500">
                 Teaching Team ({course.teacherNames?.length || 1})
@@ -1326,7 +1328,14 @@ export const CourseDetailPage = () => {
                             {tName.charAt(0)}
                           </div>
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-800 truncate">{tName}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="text-xs font-bold text-slate-800 truncate">{tName}</p>
+                              {course.teacherInstitutionalIds?.[idx] && (
+                                <span className="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                  {course.teacherInstitutionalIds[idx]}
+                                </span>
+                              )}
+                            </div>
                             <p className="text-[11px] text-slate-500 truncate">{tEmail}</p>
                           </div>
                         </div>

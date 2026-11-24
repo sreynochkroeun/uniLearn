@@ -292,8 +292,18 @@ public class DataInitializer implements CommandLineRunner {
                     c.setTeacherIds(new ArrayList<>(List.of(c.getTeacherId())));
                     c.setTeacherNames(new ArrayList<>(List.of(c.getTeacherName() != null ? c.getTeacherName() : "Faculty Member")));
                     c.setTeacherEmails(new ArrayList<>(List.of(c.getTeacherEmail() != null ? c.getTeacherEmail() : "")));
+                    User t = userRepository.findById(c.getTeacherId()).orElse(null);
+                    c.setTeacherInstitutionalIds(new ArrayList<>(List.of(t != null && t.getInstitutionalId() != null ? t.getInstitutionalId() : "")));
                     courseChanged = true;
                 }
+            } else if (c.getTeacherInstitutionalIds() == null || c.getTeacherInstitutionalIds().isEmpty()) {
+                List<String> instIds = new ArrayList<>();
+                for (String tId : c.getTeacherIds()) {
+                    User t = userRepository.findById(tId).orElse(null);
+                    instIds.add(t != null && t.getInstitutionalId() != null ? t.getInstitutionalId() : "");
+                }
+                c.setTeacherInstitutionalIds(instIds);
+                courseChanged = true;
             }
             if (courseChanged) {
                 courseRepository.save(c);

@@ -149,8 +149,12 @@ export const CourseCatalogPage = () => {
                         title={course.teacherNames?.join(', ') || course.teacherName}
                       >
                         {course.teacherNames && course.teacherNames.length > 0
-                          ? course.teacherNames.join(', ')
-                          : course.teacherName || 'Faculty Member'}
+                          ? course.teacherNames
+                              .map((name, i) => `${name}${course.teacherInstitutionalIds?.[i] ? ` [${course.teacherInstitutionalIds[i]}]` : ''}`)
+                              .join(', ')
+                          : `${course.teacherName || 'Faculty Member'}${
+                              course.teacherInstitutionalIds?.[0] ? ` [${course.teacherInstitutionalIds[0]}]` : ''
+                            }`}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">

@@ -40,6 +40,10 @@ public class CourseService {
         teacherNames.add(currentUser.getName());
         List<String> teacherEmails = new ArrayList<>();
         teacherEmails.add(currentUser.getEmail());
+        List<String> teacherInstitutionalIds = new ArrayList<>();
+        if (currentUser.getInstitutionalId() != null && !currentUser.getInstitutionalId().isBlank()) {
+            teacherInstitutionalIds.add(currentUser.getInstitutionalId());
+        }
 
         Course course = Course.builder()
                 .code(request.getCode().trim().toUpperCase())
@@ -53,6 +57,7 @@ public class CourseService {
                 .teacherIds(teacherIds)
                 .teacherNames(teacherNames)
                 .teacherEmails(teacherEmails)
+                .teacherInstitutionalIds(teacherInstitutionalIds)
                 .status(request.getStatus() != null ? request.getStatus() : CourseStatus.DRAFT)
                 .modules(new ArrayList<>())
                 .enrolledCount(0)
@@ -111,20 +116,24 @@ public class CourseService {
             if (c.getTeacherIds() != null && !c.getTeacherIds().isEmpty()) {
                 List<String> freshNames = new ArrayList<>();
                 List<String> freshEmails = new ArrayList<>();
+                List<String> freshInstIds = new ArrayList<>();
                 for (String tId : c.getTeacherIds()) {
                     userRepository.findById(tId).ifPresentOrElse(
                             u -> {
                                 freshNames.add(u.getName());
                                 freshEmails.add(u.getEmail());
+                                freshInstIds.add(u.getInstitutionalId() != null ? u.getInstitutionalId() : "");
                             },
                             () -> {
                                 freshNames.add("Faculty Member");
                                 freshEmails.add("");
+                                freshInstIds.add("");
                             }
                     );
                 }
                 c.setTeacherNames(freshNames);
                 c.setTeacherEmails(freshEmails);
+                c.setTeacherInstitutionalIds(freshInstIds);
                 c.setTeacherName(String.join(", ", freshNames));
             }
         }
@@ -328,18 +337,24 @@ public class CourseService {
         if (course.getTeacherEmails() == null) {
             course.setTeacherEmails(new ArrayList<>());
         }
+        if (course.getTeacherInstitutionalIds() == null) {
+            course.setTeacherInstitutionalIds(new ArrayList<>());
+        }
 
         // Ensure current primary teacher is in list
         if (course.getTeacherId() != null && !course.getTeacherIds().contains(course.getTeacherId())) {
             course.getTeacherIds().add(0, course.getTeacherId());
             course.getTeacherNames().add(0, course.getTeacherName());
             course.getTeacherEmails().add(0, course.getTeacherEmail());
+            User orig = userRepository.findById(course.getTeacherId()).orElse(null);
+            course.getTeacherInstitutionalIds().add(0, orig != null && orig.getInstitutionalId() != null ? orig.getInstitutionalId() : "");
         }
 
         if (!course.getTeacherIds().contains(instructorId)) {
             course.getTeacherIds().add(instructorId);
             course.getTeacherNames().add(instructor.getName());
             course.getTeacherEmails().add(instructor.getEmail());
+            course.getTeacherInstitutionalIds().add(instructor.getInstitutionalId() != null ? instructor.getInstitutionalId() : "");
         }
 
         course.setTeacherName(String.join(", ", course.getTeacherNames()));
@@ -363,6 +378,9 @@ public class CourseService {
             }
             if (course.getTeacherEmails() != null && course.getTeacherEmails().size() > idx) {
                 course.getTeacherEmails().remove(idx);
+            }
+            if (course.getTeacherInstitutionalIds() != null && course.getTeacherInstitutionalIds().size() > idx) {
+                course.getTeacherInstitutionalIds().remove(idx);
             }
         }
 
