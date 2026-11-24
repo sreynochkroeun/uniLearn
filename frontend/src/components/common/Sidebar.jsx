@@ -60,7 +60,7 @@ export const Sidebar = ({ collapsed = false }) => {
           title: 'MENU',
           items: [
             { to: '/teacher', label: 'Dashboard', icon: LayoutDashboard },
-            { to: '/courses', label: 'My Courses', icon: BookOpen },
+            { to: '/teacher', label: 'My Courses', icon: BookOpen },
             { to: '/teacher/materials', label: 'Learning Materials', icon: FolderGit2 },
             { to: '/teacher/assignments', label: 'Assignments', icon: FileCheck2 },
             { to: '/teacher/exams', label: 'Exams', icon: Award },
@@ -85,7 +85,7 @@ export const Sidebar = ({ collapsed = false }) => {
         title: 'MENU',
         items: [
           { to: '/dashboard', label: 'Home', icon: Home },
-          { to: '/courses', label: 'My Courses', icon: BookOpen },
+          { to: '/student/my-courses', label: 'My Courses', icon: BookOpen },
           { to: '/student/assignments', label: 'Assignments', icon: FileCheck2 },
           { to: '/student/exams', label: 'Exams', icon: Award },
           { to: '/student/grades', label: 'Results & Grades', icon: BarChart3 },

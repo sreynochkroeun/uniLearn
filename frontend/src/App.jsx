@@ -14,6 +14,7 @@ import { NotFoundPage } from './pages/common/NotFoundPage';
 
 // Dashboards & Courses
 import { StudentDashboardPage } from './pages/student/StudentDashboardPage';
+import { StudentMyCoursesPage } from './pages/student/StudentMyCoursesPage';
 import { TeacherDashboardPage } from './pages/teacher/TeacherDashboardPage';
 import { CreateCoursePage } from './pages/teacher/CreateCoursePage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
@@ -74,6 +75,22 @@ function App() {
                 element={
                   <ProtectedRoute allowedRoles={['ROLE_STUDENT']}>
                     <StudentDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/my-courses"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_STUDENT']}>
+                    <StudentMyCoursesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/my-courses"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_STUDENT']}>
+                    <StudentMyCoursesPage />
                   </ProtectedRoute>
                 }
               />
