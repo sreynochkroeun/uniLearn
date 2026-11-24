@@ -18,6 +18,16 @@ import { TeacherDashboardPage } from './pages/teacher/TeacherDashboardPage';
 import { CreateCoursePage } from './pages/teacher/CreateCoursePage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { AcademicPlaceholderPage } from './pages/common/AcademicPlaceholderPage';
+import {
+  FileCheck2,
+  Award,
+  BarChart3,
+  FolderGit2,
+  Users,
+  Landmark,
+  Settings
+} from 'lucide-react';
 
 // Root redirect handler based on authentication state
 const RootGateway = () => {
@@ -67,6 +77,48 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route
+                path="/student/assignments"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_STUDENT']}>
+                    <AcademicPlaceholderPage
+                      title="Assignments & Coursework"
+                      category="Student Portal"
+                      icon={FileCheck2}
+                      description="Track homework deadlines, submit coursework materials, and review instructor grades."
+                      actionTo="/dashboard"
+                    />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/exams"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_STUDENT']}>
+                    <AcademicPlaceholderPage
+                      title="Midterm & Final Exams"
+                      category="Student Portal"
+                      icon={Award}
+                      description="View upcoming exam schedules, prerequisite requirements, and take formal midterm and final examinations."
+                      actionTo="/dashboard"
+                    />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/grades"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_STUDENT']}>
+                    <AcademicPlaceholderPage
+                      title="Results & Academic Grades"
+                      category="Student Portal"
+                      icon={BarChart3}
+                      description="Official semester grade reports, completed quiz evaluations, and credit progress."
+                      actionTo="/dashboard"
+                    />
+                  </ProtectedRoute>
+                }
+              />
 
               {/* Faculty / Teacher Portal */}
               <Route
@@ -82,6 +134,76 @@ function App() {
                 element={
                   <ProtectedRoute allowedRoles={['ROLE_TEACHER', 'ROLE_ADMIN']}>
                     <CreateCoursePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/teacher/materials"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_TEACHER', 'ROLE_ADMIN']}>
+                    <AcademicPlaceholderPage
+                      title="Learning Materials & Syllabus Repository"
+                      category="Instructor Portal"
+                      icon={FolderGit2}
+                      description="Manage and organize lecture slides, reference documents, and lab guides across your assigned courses."
+                      actionTo="/teacher"
+                    />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/teacher/assignments"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_TEACHER', 'ROLE_ADMIN']}>
+                    <AcademicPlaceholderPage
+                      title="Assignment Management"
+                      category="Instructor Portal"
+                      icon={FileCheck2}
+                      description="Create homework prompts, set submission deadlines, and evaluate student work."
+                      actionTo="/teacher"
+                    />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/teacher/exams"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_TEACHER', 'ROLE_ADMIN']}>
+                    <AcademicPlaceholderPage
+                      title="Exam & Assessment Manager"
+                      category="Instructor Portal"
+                      icon={Award}
+                      description="Create Midterm and Final Exams, specify lesson unlock prerequisites, and inspect submissions."
+                      actionTo="/teacher"
+                    />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/teacher/students"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_TEACHER', 'ROLE_ADMIN']}>
+                    <AcademicPlaceholderPage
+                      title="Enrolled Students Roster"
+                      category="Instructor Portal"
+                      icon={Users}
+                      description="Inspect student attendance, participation rates, and lesson completion status across your classes."
+                      actionTo="/teacher"
+                    />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/teacher/grades"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_TEACHER', 'ROLE_ADMIN']}>
+                    <AcademicPlaceholderPage
+                      title="Grades & Results Gradebook"
+                      category="Instructor Portal"
+                      icon={BarChart3}
+                      description="Consolidated grading sheet for quizzes, midterm, and final exam scores with export capability."
+                      actionTo="/teacher"
+                    />
                   </ProtectedRoute>
                 }
               />
@@ -103,10 +225,76 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route
+                path="/admin/teachers"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
+                    <AdminUsersPage initialRole="ROLE_TEACHER" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/students"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
+                    <AdminUsersPage initialRole="ROLE_STUDENT" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/academic"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
+                    <AcademicPlaceholderPage
+                      title="Academic Management"
+                      category="Administrative Panel"
+                      icon={Landmark}
+                      description="Manage academic calendar, terms (e.g. 20261), faculty departments, and curricula."
+                      actionTo="/admin"
+                    />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/reports"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
+                    <AcademicPlaceholderPage
+                      title="Reports & Analytics"
+                      category="Administrative Panel"
+                      icon={BarChart3}
+                      description="Campus-wide enrollment figures, grade distributions, and instructor teaching loads."
+                      actionTo="/admin"
+                    />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/settings"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_ADMIN']}>
+                    <AcademicPlaceholderPage
+                      title="System Settings"
+                      category="Administrative Panel"
+                      icon={Settings}
+                      description="Institutional configurations, authentication rules, automated ID sequencing, and database backups."
+                      actionTo="/admin"
+                    />
+                  </ProtectedRoute>
+                }
+              />
 
-              {/* User Profile */}
+              {/* User Profile & Settings */}
               <Route
                 path="/profile"
+                element={
+                  <ProtectedRoute allowedRoles={['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_ADMIN']}>
+                    <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/settings"
                 element={
                   <ProtectedRoute allowedRoles={['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_ADMIN']}>
                     <ProfilePage />

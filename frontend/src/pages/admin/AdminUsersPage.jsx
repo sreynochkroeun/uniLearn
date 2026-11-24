@@ -19,7 +19,7 @@ import { adminService } from '../../api/adminService';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 
-export const AdminUsersPage = () => {
+export const AdminUsersPage = ({ initialRole = '' }) => {
   const { user: currentAdmin } = useAuth();
   const { t } = useLanguage();
 
@@ -27,7 +27,11 @@ export const AdminUsersPage = () => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [selectedRole, setSelectedRole] = useState(''); // '' | 'ROLE_STUDENT' | 'ROLE_TEACHER' | 'ROLE_ADMIN'
+  const [selectedRole, setSelectedRole] = useState(initialRole); // '' | 'ROLE_STUDENT' | 'ROLE_TEACHER' | 'ROLE_ADMIN'
+
+  useEffect(() => {
+    setSelectedRole(initialRole);
+  }, [initialRole]);
 
   // Create User Modal
   const [showCreateModal, setShowCreateModal] = useState(false);
