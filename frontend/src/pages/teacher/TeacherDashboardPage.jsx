@@ -5,7 +5,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { courseService } from '../../api/courseService';
 
-export const TeacherDashboardPage = () => {
+export const TeacherDashboardPage = ({ view = 'dashboard' }) => {
+  const isCoursesView = view === 'courses';
   const { user } = useAuth();
   const { t } = useLanguage();
   const [courses, setCourses] = useState([]);
@@ -60,6 +61,7 @@ export const TeacherDashboardPage = () => {
         description: editingCourse.description,
         credits: Number(editingCourse.credits),
         semester: editingCourse.semester,
+        totalWeeks: editingCourse.totalWeeks ? Number(editingCourse.totalWeeks) : 0,
         status: editingCourse.status,
       });
       setEditingCourse(null);
@@ -74,77 +76,98 @@ export const TeacherDashboardPage = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Instructor Academic Header */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-800">
-              {t.roleInstructor}
-            </span>
-            {user?.institutionalId && (
-              <span className="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-blue-50 text-blue-700 border border-blue-200">
-                Mã GV: {user.institutionalId}
+      {/* Header */}
+      {isCoursesView ? (
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">My Courses</h1>
+            <p className="text-xs text-slate-500 mt-1">
+              Manage your assigned courses, syllabus modules, and publication status.
+            </p>
+          </div>
+
+          <Link
+            to="/teacher/courses/new"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition self-start sm:self-center"
+          >
+            <PlusCircle className="w-4 h-4" />
+            {t.sidebarCreateCourse}
+          </Link>
+        </div>
+      ) : (
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-800">
+                {t.roleInstructor}
               </span>
-            )}
-            <span className="text-xs text-slate-500">• {t.termLabel}</span>
+              {user?.institutionalId && (
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-blue-50 text-blue-700 border border-blue-200">
+                  Mã GV: {user.institutionalId}
+                </span>
+              )}
+              <span className="text-xs text-slate-500">• {t.termLabel}</span>
+            </div>
+            <h1 className="text-2xl font-bold text-slate-900">
+              {t.welcomeUser}: {user?.name}
+              {user?.institutionalId && (
+                <span className="ml-2 font-mono text-base font-semibold text-slate-500">
+                  ({user.institutionalId})
+                </span>
+              )}
+            </h1>
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            {t.welcomeUser}: {user?.name}
-            {user?.institutionalId && (
-              <span className="ml-2 font-mono text-base font-semibold text-slate-500">
-                ({user.institutionalId})
-              </span>
-            )}
-          </h1>
+
+          <Link
+            to="/teacher/courses/new"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition self-start sm:self-center"
+          >
+            <PlusCircle className="w-4 h-4" />
+            {t.sidebarCreateCourse}
+          </Link>
         </div>
+      )}
 
-        <Link
-          to="/teacher/courses/new"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition self-start sm:self-center"
-        >
-          <PlusCircle className="w-4 h-4" />
-          {t.sidebarCreateCourse}
-        </Link>
-      </div>
-
-      {/* Overview Statistics Cards */}
-      <div className="grid sm:grid-cols-3 gap-5">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-blue-50 text-blue-700 rounded-xl">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-2xl font-bold text-slate-800">{courses.length}</div>
-              <div className="text-xs text-slate-500 font-medium">{t.teacherCoursesCreated}</div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-green-50 text-green-700 rounded-xl">
-              <Users className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-2xl font-bold text-slate-800">{totalStudents}</div>
-              <div className="text-xs text-slate-500 font-medium">{t.teacherEnrolledStudents}</div>
+      {/* Overview Statistics Cards (Dashboard only) */}
+      {!isCoursesView && (
+        <div className="grid sm:grid-cols-3 gap-5">
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <div className="flex items-center gap-3">
+              <div className="p-3 bg-blue-50 text-blue-700 rounded-xl">
+                <BookOpen className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-slate-800">{courses.length}</div>
+                <div className="text-xs text-slate-500 font-medium">{t.teacherCoursesCreated}</div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-purple-50 text-purple-700 rounded-xl">
-              <FileCheck2 className="w-5 h-5" />
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <div className="flex items-center gap-3">
+              <div className="p-3 bg-green-50 text-green-700 rounded-xl">
+                <Users className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-slate-800">{totalStudents}</div>
+                <div className="text-xs text-slate-500 font-medium">{t.teacherEnrolledStudents}</div>
+              </div>
             </div>
-            <div>
-              <div className="text-2xl font-bold text-slate-800">{publishedCourses}</div>
-              <div className="text-xs text-slate-500 font-medium">{t.teacherActiveSyllabi}</div>
+          </div>
+
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <div className="flex items-center gap-3">
+              <div className="p-3 bg-purple-50 text-purple-700 rounded-xl">
+                <FileCheck2 className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-slate-800">{publishedCourses}</div>
+                <div className="text-xs text-slate-500 font-medium">{t.teacherActiveSyllabi}</div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Courses List */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
@@ -208,6 +231,14 @@ export const TeacherDashboardPage = () => {
 
                 <div className="flex items-center gap-2">
                   <Link
+                    to={`/teacher/students?courseId=${course.id}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition"
+                    title="View Enrolled Students"
+                  >
+                    <Users className="w-3.5 h-3.5" />
+                    Students ({course.enrolledCount || 0})
+                  </Link>
+                  <Link
                     to={`/courses/${course.id}`}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-2xs transition"
                   >
@@ -222,6 +253,7 @@ export const TeacherDashboardPage = () => {
                         description: course.description || '',
                         credits: course.credits || 3,
                         semester: course.semester || '20261',
+                        totalWeeks: course.totalWeeks > 0 ? course.totalWeeks : '',
                         status: course.status,
                       })
                     }
@@ -274,7 +306,7 @@ export const TeacherDashboardPage = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                     Credits
@@ -299,6 +331,22 @@ export const TeacherDashboardPage = () => {
                     value={editingCourse.semester}
                     onChange={(e) =>
                       setEditingCourse({ ...editingCourse, semester: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    Total Weeks
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="52"
+                    placeholder="e.g. 10"
+                    value={editingCourse.totalWeeks}
+                    onChange={(e) =>
+                      setEditingCourse({ ...editingCourse, totalWeeks: e.target.value })
                     }
                     className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700"
                   />

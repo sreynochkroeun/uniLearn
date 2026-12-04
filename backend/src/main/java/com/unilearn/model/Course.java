@@ -37,6 +37,8 @@ public class Course {
     @Builder.Default
     private String semester = "20261"; // Semester code
 
+    private int totalWeeks;
+
     private String teacherId;
 
     private String teacherName;
@@ -60,6 +62,9 @@ public class Course {
 
     @Builder.Default
     private List<CourseModule> modules = new ArrayList<>();
+
+    @Builder.Default
+    private List<CourseExam> exams = new ArrayList<>();
 
     @Builder.Default
     private int enrolledCount = 0;

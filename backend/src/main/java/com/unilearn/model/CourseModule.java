@@ -18,6 +18,8 @@ public class CourseModule {
     private String title; // "Week 1: Introduction to ..."
     private String description;
     @Builder.Default
+    private boolean unlocked = true;
+    @Builder.Default
     private List<CourseMaterial> materials = new ArrayList<>();
     @Builder.Default
     private List<Quiz> quizzes = new ArrayList<>();

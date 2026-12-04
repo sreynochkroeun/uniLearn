@@ -10,6 +10,7 @@ export const CreateCoursePage = () => {
   const [description, setDescription] = useState('');
   const [credits, setCredits] = useState(3);
   const [semester, setSemester] = useState('20261');
+  const [totalWeeks, setTotalWeeks] = useState('');
   const [status, setStatus] = useState('PUBLISHED');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -26,6 +27,7 @@ export const CreateCoursePage = () => {
         description: description.trim(),
         credits: Number(credits),
         semester: semester.trim(),
+        totalWeeks: Number(totalWeeks),
         status,
       });
 
@@ -119,7 +121,7 @@ export const CreateCoursePage = () => {
           />
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-5">
+        <div className="grid sm:grid-cols-3 gap-5">
           {/* Semester */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
@@ -130,6 +132,23 @@ export const CreateCoursePage = () => {
               value={semester}
               onChange={(e) => setSemester(e.target.value)}
               placeholder="e.g. 20261"
+              className="w-full px-3.5 py-2.5 text-xs font-medium bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700 transition"
+            />
+          </div>
+
+          {/* Total Weeks */}
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              Course Duration (Weeks) <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="number"
+              min="1"
+              max="52"
+              required
+              value={totalWeeks}
+              onChange={(e) => setTotalWeeks(e.target.value)}
+              placeholder="e.g. 10, 12, 16"
               className="w-full px-3.5 py-2.5 text-xs font-medium bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-700 transition"
             />
           </div>

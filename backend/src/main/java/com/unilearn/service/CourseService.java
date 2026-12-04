@@ -1,11 +1,14 @@
 package com.unilearn.service;
 
 import com.unilearn.dto.request.CourseRequest;
+import com.unilearn.dto.request.ExamRequest;
 import com.unilearn.dto.request.ModuleRequest;
 import com.unilearn.dto.request.QuizRequest;
+import com.unilearn.dto.response.EnrolledStudentResponse;
 import com.unilearn.exception.AppException;
 import com.unilearn.model.*;
 import com.unilearn.repository.CourseRepository;
+import com.unilearn.repository.EnrollmentRepository;
 import com.unilearn.repository.UserRepository;
 import com.unilearn.security.services.UserDetailsImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +28,12 @@ public class CourseService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private EnrollmentRepository enrollmentRepository;
+
+    @Autowired
+    private EnrollmentService enrollmentService;
 
     @Autowired
     private FileStorageService fileStorageService;
@@ -51,6 +60,7 @@ public class CourseService {
                 .description(request.getDescription())
                 .credits(request.getCredits() > 0 ? request.getCredits() : 3)
                 .semester(request.getSemester() != null ? request.getSemester() : "20261")
+                .totalWeeks(request.getTotalWeeks() != null && request.getTotalWeeks() > 0 ? request.getTotalWeeks() : 0)
                 .teacherId(currentUser.getId())
                 .teacherName(currentUser.getName())
                 .teacherEmail(currentUser.getEmail())
@@ -76,6 +86,9 @@ public class CourseService {
         course.setDescription(request.getDescription());
         course.setCredits(request.getCredits());
         course.setSemester(request.getSemester());
+        if (request.getTotalWeeks() != null && request.getTotalWeeks() > 0) {
+            course.setTotalWeeks(request.getTotalWeeks());
+        }
         if (request.getStatus() != null) {
             course.setStatus(request.getStatus());
         }
@@ -209,16 +222,7 @@ public class CourseService {
                 .findFirst()
                 .orElseThrow(() -> new AppException("Module not found: " + moduleId));
 
-        // Prepare questions with IDs
-        List<Question> preparedQuestions = new ArrayList<>();
-        if (request.getQuestions() != null) {
-            for (Question q : request.getQuestions()) {
-                if (q.getId() == null || q.getId().isBlank()) {
-                    q.setId(UUID.randomUUID().toString());
-                }
-                preparedQuestions.add(q);
-            }
-        }
+        List<Question> preparedQuestions = normalizeQuestions(request.getQuestions());
 
         Quiz quiz = Quiz.builder()
                 .id(UUID.randomUUID().toString())
@@ -231,6 +235,66 @@ public class CourseService {
         targetModule.getQuizzes().add(quiz);
         course.setUpdatedAt(LocalDateTime.now());
         return courseRepository.save(course);
+    }
+
+    public Course updateQuiz(String courseId, String moduleId, String quizId, QuizRequest request, UserDetailsImpl currentUser) {
+        Course course = getCourseById(courseId);
+        validateTeacherOrAdminAccess(course, currentUser);
+
+        CourseModule targetModule = course.getModules().stream()
+                .filter(m -> m.getId().equals(moduleId))
+                .findFirst()
+                .orElseThrow(() -> new AppException("Module not found: " + moduleId));
+
+        Quiz targetQuiz = targetModule.getQuizzes().stream()
+                .filter(q -> q.getId().equals(quizId))
+                .findFirst()
+                .orElseThrow(() -> new AppException("Quiz not found: " + quizId));
+
+        List<Question> preparedQuestions = normalizeQuestions(request.getQuestions());
+
+        targetQuiz.setTitle(request.getTitle().trim());
+        targetQuiz.setDescription(request.getDescription());
+        targetQuiz.setDurationMinutes(request.getDurationMinutes() > 0 ? request.getDurationMinutes() : 15);
+        targetQuiz.setQuestions(preparedQuestions);
+
+        course.setUpdatedAt(LocalDateTime.now());
+        Course savedCourse = courseRepository.save(course);
+        enrollmentService.regradeQuizForCourse(savedCourse, targetQuiz);
+        return savedCourse;
+    }
+
+    private List<Question> normalizeQuestions(List<Question> questions) {
+        List<Question> prepared = new ArrayList<>();
+        if (questions == null) return prepared;
+
+        for (Question q : questions) {
+            if (q.getId() == null || q.getId().isBlank()) {
+                q.setId(UUID.randomUUID().toString());
+            }
+            if (q.getType() == QuestionType.QCM) {
+                int optionCount = q.getOptions() != null ? q.getOptions().size() : 0;
+                List<Integer> indices = new ArrayList<>();
+                if (q.getCorrectOptionIndices() != null) {
+                    for (Integer idx : q.getCorrectOptionIndices()) {
+                        if (idx != null && idx >= 0 && idx < optionCount && !indices.contains(idx)) {
+                            indices.add(idx);
+                        }
+                    }
+                }
+                if (indices.isEmpty() && q.getCorrectOptionIndex() != null
+                        && q.getCorrectOptionIndex() >= 0 && q.getCorrectOptionIndex() < optionCount) {
+                    indices.add(q.getCorrectOptionIndex());
+                }
+                java.util.Collections.sort(indices);
+                q.setCorrectOptionIndices(indices);
+                if (!indices.isEmpty()) {
+                    q.setCorrectOptionIndex(indices.get(0));
+                }
+            }
+            prepared.add(q);
+        }
+        return prepared;
     }
 
     public Course updateModule(String courseId, String moduleId, ModuleRequest request, UserDetailsImpl currentUser) {
@@ -293,6 +357,92 @@ public class CourseService {
 
         if (targetModule.getQuizzes() != null) {
             targetModule.getQuizzes().removeIf(q -> q.getId().equals(quizId));
+        }
+        course.setUpdatedAt(LocalDateTime.now());
+        return courseRepository.save(course);
+    }
+
+    public Course toggleModuleLock(String courseId, String moduleId, UserDetailsImpl currentUser) {
+        Course course = getCourseById(courseId);
+        validateTeacherOrAdminAccess(course, currentUser);
+
+        CourseModule targetModule = course.getModules().stream()
+                .filter(m -> m.getId().equals(moduleId))
+                .findFirst()
+                .orElseThrow(() -> new AppException("Module not found: " + moduleId));
+
+        targetModule.setUnlocked(!targetModule.isUnlocked());
+        course.setUpdatedAt(LocalDateTime.now());
+        return courseRepository.save(course);
+    }
+
+    public Course addExam(String courseId, ExamRequest request, UserDetailsImpl currentUser) {
+        Course course = getCourseById(courseId);
+        validateTeacherOrAdminAccess(course, currentUser);
+
+        List<Question> preparedQuestions = normalizeQuestions(request.getQuestions());
+
+        String examType = request.getType() != null && !request.getType().isBlank()
+                ? request.getType().trim().toUpperCase()
+                : "MIDTERM";
+        double defaultThreshold = "MIDTERM".equals(examType) ? 60.0 : 80.0;
+        double requiredProgress = request.getRequiredProgressPercent() != null
+                ? request.getRequiredProgressPercent()
+                : defaultThreshold;
+
+        CourseExam exam = CourseExam.builder()
+                .id(UUID.randomUUID().toString())
+                .type(examType)
+                .title(request.getTitle().trim())
+                .description(request.getDescription())
+                .durationMinutes(request.getDurationMinutes() > 0 ? request.getDurationMinutes() : 45)
+                .requiredProgressPercent(requiredProgress)
+                .questions(preparedQuestions)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        if (course.getExams() == null) {
+            course.setExams(new ArrayList<>());
+        }
+        course.getExams().add(exam);
+        course.setUpdatedAt(LocalDateTime.now());
+        return courseRepository.save(course);
+    }
+
+    public Course updateExam(String courseId, String examId, ExamRequest request, UserDetailsImpl currentUser) {
+        Course course = getCourseById(courseId);
+        validateTeacherOrAdminAccess(course, currentUser);
+
+        CourseExam targetExam = course.getExams() == null ? null : course.getExams().stream()
+                .filter(e -> e.getId().equals(examId))
+                .findFirst()
+                .orElseThrow(() -> new AppException("Exam not found: " + examId));
+
+        List<Question> preparedQuestions = normalizeQuestions(request.getQuestions());
+
+        if (request.getType() != null && !request.getType().isBlank()) {
+            targetExam.setType(request.getType().trim().toUpperCase());
+        }
+        targetExam.setTitle(request.getTitle().trim());
+        targetExam.setDescription(request.getDescription());
+        targetExam.setDurationMinutes(request.getDurationMinutes() > 0 ? request.getDurationMinutes() : 45);
+        if (request.getRequiredProgressPercent() != null) {
+            targetExam.setRequiredProgressPercent(request.getRequiredProgressPercent());
+        }
+        targetExam.setQuestions(preparedQuestions);
+
+        course.setUpdatedAt(LocalDateTime.now());
+        Course savedCourse = courseRepository.save(course);
+        enrollmentService.regradeExamForCourse(savedCourse, targetExam);
+        return savedCourse;
+    }
+
+    public Course deleteExam(String courseId, String examId, UserDetailsImpl currentUser) {
+        Course course = getCourseById(courseId);
+        validateTeacherOrAdminAccess(course, currentUser);
+
+        if (course.getExams() != null) {
+            course.getExams().removeIf(e -> e.getId().equals(examId));
         }
         course.setUpdatedAt(LocalDateTime.now());
         return courseRepository.save(course);
@@ -400,6 +550,40 @@ public class CourseService {
         return userRepository.findByRole(Role.ROLE_TEACHER).stream()
                 .filter(User::isActive)
                 .map(com.unilearn.dto.response.UserResponse::fromUser)
+                .toList();
+    }
+
+    public List<EnrolledStudentResponse> getEnrolledStudents(String courseId, UserDetailsImpl currentUser) {
+        Course course = getCourseById(courseId);
+        validateTeacherOrAdminAccess(course, currentUser);
+
+        List<Enrollment> enrollments = enrollmentRepository.findByCourseId(courseId);
+        List<String> studentIds = enrollments.stream()
+                .map(Enrollment::getStudentId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+
+        java.util.Map<String, User> userMap = new java.util.HashMap<>();
+        userRepository.findAllById(studentIds).forEach(u -> userMap.put(u.getId(), u));
+
+        return enrollments.stream()
+                .map(e -> {
+                    User student = userMap.get(e.getStudentId());
+                    return EnrolledStudentResponse.builder()
+                            .studentId(e.getStudentId())
+                            .institutionalId(student != null ? student.getInstitutionalId() : null)
+                            .name(student != null ? student.getName() : e.getStudentName())
+                            .email(student != null ? student.getEmail() : e.getStudentEmail())
+                            .avatarUrl(student != null ? student.getAvatarUrl() : null)
+                            .progressPercent(e.getProgressPercent())
+                            .completedItemsCount(e.getCompletedItemIds() != null ? e.getCompletedItemIds().size() : 0)
+                            .quizzesCompleted(e.getQuizResults() != null ? e.getQuizResults().size() : 0)
+                            .quizResults(e.getQuizResults() != null ? e.getQuizResults() : List.of())
+                            .examResults(e.getExamResults() != null ? e.getExamResults() : List.of())
+                            .enrolledAt(e.getEnrolledAt())
+                            .build();
+                })
                 .toList();
     }
 

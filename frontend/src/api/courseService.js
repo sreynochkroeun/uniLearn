@@ -35,6 +35,22 @@ export const courseService = {
     return axiosClient.delete(`/api/teacher/courses/${courseId}/modules/${moduleId}`);
   },
 
+  toggleModuleLock: (courseId, moduleId) => {
+    return axiosClient.put(`/api/teacher/courses/${courseId}/modules/${moduleId}/lock`);
+  },
+
+  addExam: (courseId, examData) => {
+    return axiosClient.post(`/api/teacher/courses/${courseId}/exams`, examData);
+  },
+
+  updateExam: (courseId, examId, examData) => {
+    return axiosClient.put(`/api/teacher/courses/${courseId}/exams/${examId}`, examData);
+  },
+
+  deleteExam: (courseId, examId) => {
+    return axiosClient.delete(`/api/teacher/courses/${courseId}/exams/${examId}`);
+  },
+
   deleteMaterial: (courseId, moduleId, materialId) => {
     return axiosClient.delete(
       `/api/teacher/courses/${courseId}/modules/${moduleId}/materials/${materialId}`
@@ -67,6 +83,13 @@ export const courseService = {
     return axiosClient.post(`/api/teacher/courses/${courseId}/modules/${moduleId}/quiz`, quizData);
   },
 
+  updateQuiz: (courseId, moduleId, quizId, quizData) => {
+    return axiosClient.put(
+      `/api/teacher/courses/${courseId}/modules/${moduleId}/quizzes/${quizId}`,
+      quizData
+    );
+  },
+
   togglePublish: (courseId) => {
     return axiosClient.put(`/api/teacher/courses/${courseId}/publish`);
   },
@@ -88,6 +111,10 @@ export const courseService = {
     return axiosClient.delete(`/api/teacher/courses/${courseId}/instructors/${instructorId}`);
   },
 
+  getCourseStudents: (courseId) => {
+    return axiosClient.get(`/api/teacher/courses/${courseId}/students`);
+  },
+
   // Student Enrollment & Learning
   enrollInCourse: (courseId) => {
     return axiosClient.post(`/api/student/courses/${courseId}/enroll`);
@@ -107,6 +134,12 @@ export const courseService = {
 
   submitQuiz: (courseId, quizId, answers) => {
     return axiosClient.post(`/api/student/courses/${courseId}/quizzes/${quizId}/submit`, {
+      answers,
+    });
+  },
+
+  submitExam: (courseId, examId, answers) => {
+    return axiosClient.post(`/api/student/courses/${courseId}/exams/${examId}/submit`, {
       answers,
     });
   },

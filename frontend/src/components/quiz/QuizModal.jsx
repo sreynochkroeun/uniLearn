@@ -1,19 +1,82 @@
-import React, { useState } from 'react';
-import { X, CheckCircle, XCircle, Award, AlertCircle, HelpCircle, ArrowRight, RotateCcw } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, CheckCircle, XCircle, Award, AlertCircle, HelpCircle, ArrowRight, RotateCcw, Clock } from 'lucide-react';
 import { courseService } from '../../api/courseService';
 
-export const QuizModal = ({ courseId, quiz, initialResult, onClose, onQuizCompleted }) => {
+const formatCountdown = (totalSeconds) => {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
+
+const getGradeInfo = (percentage) => {
+  const score10 = Math.round((percentage / 10) * 10) / 10;
+  let letter = 'F';
+  if (score10 >= 9.5) letter = 'A+';
+  else if (score10 >= 8.5) letter = 'A';
+  else if (score10 >= 8.0) letter = 'B+';
+  else if (score10 >= 7.0) letter = 'B';
+  else if (score10 >= 6.5) letter = 'C+';
+  else if (score10 >= 5.5) letter = 'C';
+  else if (score10 >= 5.0) letter = 'D+';
+  else if (score10 >= 4.0) letter = 'D';
+  return { score10: score10.toFixed(1), letter };
+};
+
+export const QuizModal = ({
+  courseId,
+  quiz,
+  initialResult,
+  mode = 'quiz',
+  onClose,
+  onQuizCompleted
+}) => {
+  const isExam = mode === 'exam';
+  const durationSeconds = (quiz.durationMinutes || (isExam ? 45 : 15)) * 60;
   const [answers, setAnswers] = useState(initialResult?.studentAnswers || {});
   const [submitting, setSubmitting] = useState(false);
   const [gradingResult, setGradingResult] = useState(initialResult || null);
   const [error, setError] = useState('');
+  const [timeLeft, setTimeLeft] = useState(durationSeconds);
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
 
-  const handleSelectOption = (questionId, optionIndex) => {
+  useEffect(() => {
+    if (gradingResult) return;
+    if (timeLeft <= 0) {
+      if (!submitting) {
+        submitAssessment(answersRef.current);
+      }
+      return;
+    }
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [gradingResult, timeLeft, submitting]);
+
+  const handleSelectOption = (questionId, optionIndex, allowMultiple = false) => {
     if (gradingResult) return; // Prevent changing after submission
-    setAnswers((prev) => ({
-      ...prev,
-      [questionId]: String(optionIndex),
-    }));
+    if (!allowMultiple) {
+      setAnswers((prev) => ({
+        ...prev,
+        [questionId]: String(optionIndex),
+      }));
+      return;
+    }
+    setAnswers((prev) => {
+      const current = String(prev[questionId] || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => s !== '');
+      const key = String(optionIndex);
+      const next = current.includes(key)
+        ? current.filter((x) => x !== key)
+        : [...current, key].sort((a, b) => Number(a) - Number(b));
+      return {
+        ...prev,
+        [questionId]: next.join(','),
+      };
+    });
   };
 
   const handleTextAnswerChange = (questionId, text) => {
@@ -24,29 +87,43 @@ export const QuizModal = ({ courseId, quiz, initialResult, onClose, onQuizComple
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const submitAssessment = async (currentAnswers) => {
     setError('');
     setSubmitting(true);
 
     try {
-      const response = await courseService.submitQuiz(courseId, quiz.id, answers);
+      const response = isExam
+        ? await courseService.submitExam(courseId, quiz.id, currentAnswers)
+        : await courseService.submitQuiz(courseId, quiz.id, currentAnswers);
       setGradingResult(response.data);
       if (onQuizCompleted) {
         onQuizCompleted(response.data);
       }
     } catch (err) {
-      setError(err?.message || 'Failed to submit quiz. Please try again.');
+      setError(err?.message || 'Failed to submit. Please try again.');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await submitAssessment(answers);
   };
 
   const handleRetake = () => {
     setGradingResult(null);
     setAnswers({});
     setError('');
+    setTimeLeft(durationSeconds);
   };
+
+  const qcmCount = (quiz.questions || []).filter((q) => q.type === 'QCM').length;
+  const fillCount = (quiz.questions || []).filter((q) => q.type === 'FILL_BLANK').length;
+  const answeredCount = (quiz.questions || []).filter((q) => {
+    const val = answers[q.id];
+    return val !== undefined && val !== null && String(val).trim() !== '';
+  }).length;
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
@@ -56,22 +133,53 @@ export const QuizModal = ({ courseId, quiz, initialResult, onClose, onQuizComple
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-800">
-                Auto-Graded Quiz
+                {isExam ? `${quiz.type || 'MIDTERM'} Exam` : 'Auto-Graded Quiz'}
               </span>
               <span className="text-xs text-slate-500">• {quiz.durationMinutes || 15} mins duration</span>
             </div>
             <h2 className="text-lg font-bold text-slate-900 mt-1">{quiz.title}</h2>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200 rounded-lg transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-3">
+            {!gradingResult && (
+              <div
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-bold border ${
+                  timeLeft <= 300
+                    ? 'bg-red-50 text-red-700 border-red-200 animate-pulse'
+                    : 'bg-white text-slate-800 border-slate-300'
+                }`}
+                title="Time Remaining"
+              >
+                <Clock className="w-3.5 h-3.5" />
+                {formatCountdown(timeLeft)}
+              </div>
+            )}
+            <button
+              onClick={onClose}
+              className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200 rounded-lg transition"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Modal Body: Scrollable Question Area */}
         <div className="p-6 overflow-y-auto space-y-6 flex-1">
+          {/* Format & Rules Summary */}
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-bold text-slate-800">Format:</span>
+              <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">
+                {qcmCount} QCM
+              </span>
+              <span className="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">
+                {fillCount} Fill-in-Blank
+              </span>
+              <span className="text-slate-500">• Pass: ≥ 50%</span>
+            </div>
+            <span className="font-bold text-slate-700">
+              Answered: {answeredCount} / {quiz.questions?.length || 0}
+            </span>
+          </div>
           {error && (
             <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -106,19 +214,24 @@ export const QuizModal = ({ courseId, quiz, initialResult, onClose, onQuizComple
                         : 'Review Required'}
                     </h3>
                     <p className="text-xs opacity-80 mt-0.5">
-                      You scored {gradingResult.score} out of {gradingResult.totalPoints} points ({gradingResult.percentage}%)
+                      You scored {gradingResult.score} out of {gradingResult.totalPoints} points ({gradingResult.percentage}%) •{' '}
+                      <strong>
+                        {getGradeInfo(gradingResult.percentage).score10} / 10 (Grade {getGradeInfo(gradingResult.percentage).letter})
+                      </strong>
                     </p>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleRetake}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg shadow-2xs transition"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Retake Quiz
-                </button>
+                {!isExam && (
+                  <button
+                    type="button"
+                    onClick={handleRetake}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg shadow-2xs transition"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Retake Quiz
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -146,7 +259,11 @@ export const QuizModal = ({ courseId, quiz, initialResult, onClose, onQuizComple
                           {idx + 1}
                         </span>
                         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                          {q.type === 'QCM' ? 'Multiple Choice' : 'Fill in the blank'}
+                          {q.type === 'QCM'
+                            ? q.allowMultiple
+                              ? 'Multiple Choice (Select all that apply)'
+                              : 'Multiple Choice (Select one)'
+                            : 'Fill in the blank'}
                         </span>
                       </div>
 
@@ -177,14 +294,23 @@ export const QuizModal = ({ courseId, quiz, initialResult, onClose, onQuizComple
                     {q.type === 'QCM' && q.options && (
                       <div className="space-y-2">
                         {q.options.map((opt, optIdx) => {
-                          const isSelected = String(answers[q.id]) === String(optIdx);
+                          const selectedTokens = q.allowMultiple
+                            ? String(answers[q.id] || '')
+                                .split(',')
+                                .map((s) => s.trim())
+                                .filter(Boolean)
+                            : [String(answers[q.id] ?? '')];
+                          const isSelected = selectedTokens.includes(String(optIdx));
+                          const correctIndices =
+                            q.allowMultiple && q.correctOptionIndices?.length > 0
+                              ? q.correctOptionIndices
+                              : [q.correctOptionIndex];
                           const isCorrectChoice =
-                            gradingResult && q.correctOptionIndex === optIdx;
+                            gradingResult && correctIndices.includes(optIdx);
 
                           return (
                             <label
                               key={optIdx}
-                              onClick={() => handleSelectOption(q.id, optIdx)}
                               className={`flex items-center gap-3 p-3 rounded-lg border text-xs font-medium cursor-pointer transition ${
                                 isCorrectChoice
                                   ? 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold'
@@ -194,11 +320,11 @@ export const QuizModal = ({ courseId, quiz, initialResult, onClose, onQuizComple
                               }`}
                             >
                               <input
-                                type="radio"
+                                type={q.allowMultiple ? 'checkbox' : 'radio'}
                                 name={`question-${q.id}`}
                                 checked={isSelected}
                                 disabled={!!gradingResult}
-                                onChange={() => handleSelectOption(q.id, optIdx)}
+                                onChange={() => handleSelectOption(q.id, optIdx, q.allowMultiple)}
                                 className="w-4 h-4 text-blue-600 focus:ring-blue-500"
                               />
                               <span className="flex-1">{opt}</span>

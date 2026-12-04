@@ -68,4 +68,15 @@ public class StudentCourseController {
         QuizGradingResponse response = enrollmentService.submitAndGradeQuiz(courseId, quizId, request, studentUser);
         return ResponseEntity.ok(ApiResponse.success("Quiz graded successfully", response));
     }
+
+    // 6. Submit Exam (Midterm / Final) gated by required course completion %
+    @PostMapping("/courses/{courseId}/exams/{examId}/submit")
+    public ResponseEntity<ApiResponse<QuizGradingResponse>> submitExam(
+            @PathVariable String courseId,
+            @PathVariable String examId,
+            @RequestBody QuizSubmitRequest request,
+            @AuthenticationPrincipal UserDetailsImpl studentUser) {
+        QuizGradingResponse response = enrollmentService.submitAndGradeExam(courseId, examId, request, studentUser);
+        return ResponseEntity.ok(ApiResponse.success("Exam graded successfully", response));
+    }
 }

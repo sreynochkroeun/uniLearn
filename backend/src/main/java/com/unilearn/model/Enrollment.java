@@ -43,6 +43,9 @@ public class Enrollment {
     @Builder.Default
     private List<QuizResult> quizResults = new ArrayList<>();
 
+    @Builder.Default
+    private List<QuizResult> examResults = new ArrayList<>();
+
     @CreatedDate
     @Builder.Default
     private LocalDateTime enrolledAt = LocalDateTime.now();

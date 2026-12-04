@@ -1,6 +1,7 @@
 package com.unilearn.controller;
 
 import com.unilearn.dto.request.CourseRequest;
+import com.unilearn.dto.request.ExamRequest;
 import com.unilearn.dto.request.ModuleRequest;
 import com.unilearn.dto.request.QuizRequest;
 import com.unilearn.dto.response.ApiResponse;
@@ -105,6 +106,19 @@ public class CourseController {
         return ResponseEntity.ok(ApiResponse.success("Quiz created successfully", updated));
     }
 
+    // 8a. Teacher: Update existing quiz
+    @PutMapping("/teacher/courses/{id}/modules/{moduleId}/quizzes/{quizId}")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Course>> updateQuiz(
+            @PathVariable String id,
+            @PathVariable String moduleId,
+            @PathVariable String quizId,
+            @Valid @RequestBody QuizRequest request,
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        Course updated = courseService.updateQuiz(id, moduleId, quizId, request, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Quiz updated successfully", updated));
+    }
+
     // 8b. Teacher: Update weekly module
     @PutMapping("/teacher/courses/{id}/modules/{moduleId}")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
@@ -204,5 +218,60 @@ public class CourseController {
             @AuthenticationPrincipal UserDetailsImpl currentUser) {
         Course updated = courseService.removeInstructor(id, instructorId, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Instructor removed from course successfully", updated));
+    }
+
+    // 14. Teacher: Get enrolled students for a course
+    @GetMapping("/teacher/courses/{id}/students")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<List<com.unilearn.dto.response.EnrolledStudentResponse>>> getCourseStudents(
+            @PathVariable String id,
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        List<com.unilearn.dto.response.EnrolledStudentResponse> students = courseService.getEnrolledStudents(id, currentUser);
+        return ResponseEntity.ok(ApiResponse.success(students));
+    }
+
+    // 15. Teacher: Toggle week lock / unlock
+    @PutMapping("/teacher/courses/{id}/modules/{moduleId}/lock")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Course>> toggleModuleLock(
+            @PathVariable String id,
+            @PathVariable String moduleId,
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        Course updated = courseService.toggleModuleLock(id, moduleId, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Week lock status updated", updated));
+    }
+
+    // 16. Teacher: Add course exam (e.g., Midterm / Final)
+    @PostMapping("/teacher/courses/{id}/exams")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Course>> addExam(
+            @PathVariable String id,
+            @Valid @RequestBody ExamRequest request,
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        Course updated = courseService.addExam(id, request, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Exam created successfully", updated));
+    }
+
+    // 17. Teacher: Update course exam (with automatic re-grading)
+    @PutMapping("/teacher/courses/{id}/exams/{examId}")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Course>> updateExam(
+            @PathVariable String id,
+            @PathVariable String examId,
+            @Valid @RequestBody ExamRequest request,
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        Course updated = courseService.updateExam(id, examId, request, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Exam updated successfully", updated));
+    }
+
+    // 18. Teacher: Delete course exam
+    @DeleteMapping("/teacher/courses/{id}/exams/{examId}")
+    @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Course>> deleteExam(
+            @PathVariable String id,
+            @PathVariable String examId,
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        Course updated = courseService.deleteExam(id, examId, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Exam deleted successfully", updated));
     }
 }

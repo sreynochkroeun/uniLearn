@@ -18,7 +18,10 @@ public class Question {
     private String prompt; // Question description / problem statement
     @Builder.Default
     private List<String> options = new ArrayList<>(); // Choices for QCM (e.g. A, B, C, D)
-    private Integer correctOptionIndex; // Index for QCM (0, 1, 2...)
+    private boolean allowMultiple; // false = single choice, true = multiple correct answers
+    private Integer correctOptionIndex; // Index for single-answer QCM (0, 1, 2...)
+    @Builder.Default
+    private List<Integer> correctOptionIndices = new ArrayList<>(); // Indices for multi-answer QCM
     private String correctAnswer; // Text answer for FILL_BLANK (case-insensitive)
     private String explanation; // Explanation displayed after quiz submission
     @Builder.Default

@@ -80,6 +80,18 @@ public class FileStorageService {
         }
     }
 
+    public Path resolveFilePath(String fileUrl) {
+        if (fileUrl == null || !fileUrl.startsWith("/uploads/")) {
+            return null;
+        }
+        String relativePath = fileUrl.substring("/uploads/".length());
+        Path filePath = this.rootLocation.resolve(relativePath).normalize();
+        if (!filePath.startsWith(this.rootLocation)) {
+            return null;
+        }
+        return filePath;
+    }
+
     public void deleteFile(String fileUrl) {
         if (fileUrl == null || !fileUrl.startsWith("/uploads/")) {
             return;

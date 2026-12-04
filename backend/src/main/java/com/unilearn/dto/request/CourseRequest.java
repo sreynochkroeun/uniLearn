@@ -18,5 +18,7 @@ public class CourseRequest {
 
     private String semester = "20261";
 
+    private Integer totalWeeks;
+
     private CourseStatus status = CourseStatus.DRAFT;
 }
